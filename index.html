@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sazón Lab</title>
+<meta name="claude:search" content="Recetario, guía y laboratorio de cocina casera en español. Se guardan recetas, se cocinan paso a paso con temporizador, se registran pruebas con calificación de sabor, textura y apariencia, y se consulta una guía con calculadora de dosis de gomas, ácidos y otros aditivos. Incluye una guía de técnicas de cocina, álbum de recetas familiares con fotos y recuerdos, hojas PDF para compartir recetas, botón para pedirlas a otras personas y prompts para IA. Colores jamaica y limón con vitroleros que se llenan según la calificación.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d0911);--ink:light-dark(#2b0c18,#fbeaf0);--soft:light-dark(#6d4453,#d3a9b8);--pan:light-dark(#fbe9ef,#331320);--line:light-dark(#ecc6d3,#5a2a3c);--bra:#8f1239;--link:light-dark(#8f1239,#ff9dbb);--lim:#cfe763}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.08;margin:0;font-weight:800;overflow-wrap:anywhere}
+h1{font-size:clamp(32px,6vw,46px)}h2{font-size:25px}h3{font-size:19px}p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid light-dark(#5b7a00,#cfe763);outline-offset:2px}
+.b{min-height:46px;padding:9px 17px;border:0;border-radius:14px;background:var(--pan);font-weight:700}
+.b.p{background:var(--bra);color:#fff}.b.l{background:var(--lim);color:#2b0c18}.b:disabled{opacity:.5}
+.t{background:none;border:0;padding:10px 0;min-height:44px;color:var(--link);font-weight:700;text-align:left}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+.stk{display:grid;gap:14px}.big{gap:30px}.s{color:var(--soft);font-size:15px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--bra);color:#fff;padding:0 max(5vw,16px);overflow:hidden}
+.hin{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.hin>div{padding:26px 0 24px}header p{color:#ffd9e5;margin-top:8px;max-width:34em}
+header svg{width:clamp(130px,34vw,330px);flex:none;display:block}
+body:not([data-v=recetas]) header svg,body:not([data-v=recetas]) header p{display:none}
+body:not([data-v=recetas]) header h1{font-size:24px}body:not([data-v=recetas]) .hin>div{padding:13px 0}
+nav{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--bra);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:170px;background:none;border:0;color:#ffd9e5;min-height:54px;font-size:14px;font-weight:600;border-radius:14px;display:grid;justify-items:center;align-content:center;gap:2px}
+nav button[aria-current=page]{background:var(--lim);color:#2b0c18}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<header><div class="hin"><div><h1>Sazón Lab</h1><p id="frase"></p></div>
+<svg viewBox="0 0 330 150" aria-hidden="true">
+<path d="M0 138H330V150H0Z" fill="#5f0823"/>
+<g id="vit"></g>
+</svg></div></header>
+<style>
+main{max-width:1180px;margin:auto;padding:24px max(16px,2vw) 40px}
+.aviso{background:var(--lim);color:#2b0c18;padding:11px 15px;border-radius:14px;margin-bottom:18px}
+.aviso .t{color:#2b0c18;text-decoration:underline;padding:0 0 0 8px}
+input:not([type=checkbox],[type=radio],[type=file]),textarea,select{width:100%;min-height:46px;padding:10px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;font-weight:400}
+textarea{line-height:1.5;resize:vertical;display:block}
+label.f{display:grid;gap:5px;font-weight:700}label.f small,.hint{font-weight:400;color:var(--soft);font-size:14px}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}.chips legend{font-weight:700;padding:0 0 7px}
+.chips label{position:relative}.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chips span,.chip{display:grid;place-items:center;min-height:44px;padding:6px 14px;border-radius:22px;background:var(--pan);border:0;font-weight:600;font-size:15px}
+.chips :checked+span,.chip[aria-pressed=true]{background:var(--bra);color:#fff}.chips :focus-visible+span{outline:3px solid #8aa820;outline-offset:2px}
+.lista{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+.rec{display:grid;grid-template-columns:62px 1fr;gap:14px;align-items:center;text-align:left;background:var(--pan);border:0;border-radius:20px;padding:15px}
+.rec svg,.evo svg{width:100%;display:block}.rec small{color:var(--soft);font-size:14px;display:block}
+.vacio{background:var(--pan);border-radius:24px;padding:clamp(22px,5vw,46px);display:grid;gap:15px;justify-items:start}
+.vacio .b:not(.p,.l){background:var(--bg)}
+.det{display:grid;gap:30px 44px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.ing{list-style:none;margin:0;padding:0}.ing li{border-bottom:1px solid var(--line)}
+.ing label{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;min-height:46px;padding:5px 0;cursor:pointer}
+.ing input{width:21px;height:21px;accent-color:var(--bra)}.ing :checked~span{opacity:.5;text-decoration:line-through}
+.ing em{font-style:normal;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.pasos{margin:0;padding-left:1.5em;display:grid;gap:13px}.pasos li::marker{font-weight:800;color:var(--link)}
+.por{display:flex;align-items:center;gap:8px;font-weight:700}.por button{width:46px;padding:0;font-size:22px}
+.evo{display:flex;gap:14px;overflow-x:auto;padding:4px 0 8px}.evo button{flex:none;width:76px;background:none;border:0;padding:0;font-size:13px;color:inherit;line-height:1.25}
+details{background:var(--pan);border-radius:18px;padding:4px 17px}details[open]{padding-bottom:17px}summary{min-height:48px;padding:11px 0;cursor:pointer;font-weight:700}
+.dif{list-style:none;padding:0;margin:6px 0 0;font-size:15px}.mas{color:light-dark(#466100,#cfe763)}.men{color:var(--soft);text-decoration:line-through}
+.coc{background:var(--bra);color:#fff;border-radius:26px;padding:clamp(20px,5vw,50px);min-height:56vh;display:grid;gap:22px;align-content:space-between}
+.coc>p{font-size:clamp(23px,4.6vw,36px);line-height:1.3;font-weight:600;overflow-wrap:anywhere}.coc .b{background:#6a0a29;color:#fff}.coc .b.l{background:var(--lim);color:#2b0c18}
+#reloj{font:800 clamp(44px,12vw,78px)/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums;color:var(--lim)}
+.ad{background:var(--pan);border-radius:18px;padding:4px 17px}.dosis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.dosis div{background:var(--pan);border-radius:14px;padding:13px 4px;font-size:14px}.dosis b{display:block;font:800 clamp(20px,5vw,30px)/1.15 Gabarito,sans-serif}.dosis div:nth-child(2){background:var(--lim);color:#2b0c18}
+.ojo{background:light-dark(#fff0c2,#493500);border-radius:14px;padding:12px 15px;font-size:15px}
+.resp{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--pan);border-radius:16px;padding:16px}
+dialog{border:0;border-radius:22px;padding:24px;max-width:min(420px,90vw);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#2b0c18b0}
+.tip{display:grid;gap:4px;text-align:left;background:var(--lim);color:#2b0c18;border:0;border-radius:20px;padding:15px 18px}.tip b{font:800 19px/1.2 Gabarito,sans-serif}
+.rec img{width:62px;height:74px;object-fit:cover;border-radius:12px;display:block}
+.porta{width:100%;max-height:460px;aspect-ratio:16/10;object-fit:cover;border-radius:24px;display:block}
+.mem{background:var(--bra);color:#fff;border-radius:24px;padding:clamp(20px,4vw,34px);display:grid;gap:9px}.mem p{white-space:pre-wrap;font-size:18px}.mem small{color:#ffd9e5;font-size:15px}
+.fotos{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.fotos figure{flex:0 0 min(78%,300px);scroll-snap-align:start;margin:0;position:relative}.fotos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;display:block}
+.fotos figcaption{font-size:14px;padding-top:6px}.ia{position:absolute;left:10px;top:10px;background:#2b0c18;color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:12px}
+.alb{display:grid;gap:22px}.alb article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));background:var(--bra);color:#fff;border-radius:28px;overflow:hidden}.alb article:nth-child(even){background:light-dark(#cfe763,#b9d14a);color:#2b0c18}
+.alb img{width:100%;height:100%;min-height:240px;max-height:440px;object-fit:cover;display:block}.alb .j{display:grid;place-items:center;padding:26px;background:#0000001c}.alb .j svg{width:130px}.alb .x{padding:clamp(22px,4vw,44px);display:grid;gap:13px;align-content:center;justify-items:start}.alb .x p{white-space:pre-wrap;font-size:18px}
+.tabla{background:#d9a566;border-radius:24px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;color:#2b0c18}.tabla div{background:#eec48b;border-radius:16px;padding:10px 12px;font-size:14px;line-height:1.35}.tabla svg{width:100%;height:74px;display:block;margin-bottom:6px}.tabla b{display:block;font:800 18px/1.2 Gabarito,sans-serif}
+.hero{border:0;padding:0;text-align:left;width:100%;display:grid;gap:12px;background:none}
+.lec{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.lec button{display:grid;gap:4px;align-content:start;text-align:left;background:var(--pan);border:0;border-radius:18px;padding:15px 17px}.lec small{color:var(--soft);font-size:15px;line-height:1.4}.lec i{font-style:normal;font-weight:700;font-size:14px;color:var(--link)}
+.bars{display:grid;gap:9px}.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center}.bar>span:first-child{font-weight:600}.bar>div{grid-column:1/-1;height:13px;border-radius:7px;background:var(--pan);position:relative;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:light-dark(#8f1239,#e4537f);border-radius:7px}.bar button{grid-column:2;min-height:44px}
+.pu{margin:0;padding-left:1.2em;display:grid;gap:11px;max-width:68ch}.pu li::marker{color:var(--link)}
+.par{display:grid;gap:0}.par div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.par b{font-weight:700}
+.linea{display:grid;grid-template-columns:1fr 1.5fr 1.7fr;gap:4px;text-align:center;font-size:14px;line-height:1.3}.linea div{padding:14px 8px;background:var(--lim);color:#2b0c18;border-radius:12px;font-weight:600}.linea div:nth-child(2){background:var(--bra);color:#fff}
+#fab{position:fixed;right:max(14px,calc(50vw - 590px));bottom:84px;z-index:7;display:grid;justify-items:end;gap:10px}#fab>button{width:62px;height:62px;border:0;border-radius:31px;background:#ffc917;color:#2b0c18;border:3px solid #fff;box-shadow:0 4px 18px #0007;display:grid;place-items:center}#fab>button svg{width:30px;transition:transform .15s}#fab>button[aria-expanded=true] svg{transform:rotate(45deg)}
+#fabm{display:grid;gap:8px;justify-items:end}#fabm .b{background:var(--bra);color:#fff;box-shadow:0 4px 14px #0004}
+nav button{position:relative}nav .punto::after{content:"";position:absolute;top:7px;left:calc(50% + 11px);width:10px;height:10px;border-radius:5px;background:#ffc917;border:1.5px solid #2b0c18}
+.con{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch}
+.link{display:inline-grid;place-items:center;text-decoration:none;color:#2b0c18}
+#pild{position:fixed;left:14px;bottom:88px;z-index:6;border:0;border-radius:24px;background:var(--lim);color:#2b0c18;min-height:48px;padding:8px 18px;font:800 20px/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px #0004}
+input[type=file]{max-width:100%;font-size:15px}
+#toast{position:fixed;left:50%;bottom:98px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;z-index:9;width:max-content;max-width:90vw}
+a{color:var(--link);overflow-wrap:anywhere}
+</style>
+<main id="m"><p>Abriendo el recetario…</p></main>
+<nav aria-label="Secciones">
+<button data-a="nav" data-x="recetas"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Recetas</button>
+<button data-a="nav" data-x="importar"><svg viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>Traer</button>
+<button data-a="nav" data-x="aprender"><svg viewBox="0 0 24 24"><path d="M7 14a4.500 4.500 0 1 1 1.300-8.700 4.500 4.500 0 0 1 7.400 0A4.500 4.500 0 1 1 17 14v6H7zM7 17h10"/></svg>Aprender</button>
+<button data-a="nav" data-x="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.500 19a1.500 1.500 0 0 0 1.500 2h12a1.500 1.500 0 0 0 1.500-2L14 9V3M7.500 15h9"/></svg>Lab</button>
+<button data-a="nav" data-x="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/></svg>Ajustes</button>
+</nav>
+<div id="fab"><div id="fabm" hidden><button class="b" data-a="pedir">Pedir a alguien</button><button class="b" data-a="nav" data-x="importar">Pegar o leer de foto</button><button class="b" data-a="nueva">Escribir receta</button></div><button data-a="fab" id="fabb" aria-label="Nueva receta" aria-expanded="false" aria-controls="fabm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button></div>
+<button id="pild" data-a="irTimer" hidden></button>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><div class="stk"><p id="dmsg"></p><div class="row"><button class="b p" id="dsi"></button><button class="b" id="dno">Cancelar</button></div></div></dialog>
+
+<script src="aprende.js"></script>
+<script src="hoja.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),m=$('m');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS={'Platillos':'#e2622a','Salsas':'#d3212c','Postres':'#ef7fa6','Panadería':'#d09a4c','Bebidas':'#c21d57','Nieves y helados':'#a9cf2e','Botanas':'#f2ae1d','Otro':'#8a6cc0'};
+const EST={idea:'Por probar',pruebas:'En pruebas',lista:'Ya nos sale'};
+const RES={hacer:'Por hacer',mejor:'Mejoró',igual:'Quedó igual',fallo:'Falló'};
+const FRASES=['Una receta fallida es una receta con datos.','Cambia una sola cosa a la vez y sabrás qué funcionó.','Hoy no salió; mañana ya sabes por qué.','Pesa, prueba, apunta y repite.','El mejor ingrediente es probar otra vez.','Lo que no se apunta, se olvida; lo que se apunta, se mejora.'];
+const METAS=['Consistencia','Sabor','Apariencia y color','Que no se separe','Cremosidad','Esponjosidad','Que quede crujiente','Que dure más','Menos azúcar','Menos grasa','Más barata','Más fácil'];
+
+/* n nombre, g objetivos, a mínimo, i inicio, z máximo (%), b base del porcentaje */
+const T='del peso total de la mezcla';
+const LAB=[
+{id:'xantana',n:'Goma xantana',g:['Espesar','Unir'],a:.1,i:.2,z:.5,b:T,q:'Espesa en frío o caliente y evita que salsas y aderezos se separen.',c:'Mézclala con el azúcar o con un chorrito de aceite y agrégala en lluvia con la licuadora andando.',f:'Si queda babosa o estirada, te pasaste: baja de 0.05 en 0.05 %.'},
+{id:'guar',n:'Goma guar',g:['Espesar','Cremosidad'],a:.2,i:.2,z:.5,b:T,q:'Da cuerpo en frío; muy buena en nieves, helados y lácteos.',c:'Mezcla en seco con azúcar, licúa y deja reposar unos 10 minutos.',f:'Pierde fuerza en mezclas muy ácidas. Con xantana se potencia: usa menos de las dos.'},
+{id:'cmc',n:'CMC',g:['Espesar','Cremosidad'],a:.1,i:.2,z:.5,b:T,q:'Retiene agua: menos cristales de hielo en nieves y paletas, y más cuerpo en bebidas y jarabes.',c:'Revuélvelo con unas 10 partes de azúcar antes de tocar el líquido. Licúa y deja hidratar varias horas o toda la noche.',f:'Si hace grumos, faltó mezclarlo en seco. Muy ácido o muy salado espesa menos. Para pasta de azúcar moldeable se usa más, cerca de 1 a 2 %.'},
+{id:'maicena',n:'Fécula de maíz',g:['Espesar'],a:1,i:3,z:6,b:'del peso del líquido',q:'Espesante clásico para salsas, atoles y cremas.',c:'Disuelve en líquido frío y lleva a hervor suave.',f:'Suelta agua al congelar o refrigerar varios días; un toque de xantana ayuda.'},
+{id:'grenetina',n:'Grenetina',g:['Gelificar','Cremosidad'],a:.6,i:1,z:2,b:T,q:'Gel suave que se derrite en la boca; estabiliza crema batida y mousses.',c:'Hidrata en agua fría 5 a 10 minutos y disuelve en tibio, sin hervir.',f:'No cuaja con piña, papaya, kiwi o mango crudos: cuece la fruta primero.'},
+{id:'agar',n:'Agar agar',g:['Gelificar'],a:.2,i:.5,z:1.5,b:T,q:'Gel firme de origen vegetal que aguanta el calor del ambiente.',c:'Dispersa en frío y hierve un par de minutos sin dejar de mover.',f:'Queda quebradizo: baja la dosis. En mezclas muy ácidas, agrega el ácido al final.'},
+{id:'pectina',n:'Pectina cítrica (HM)',g:['Gelificar'],a:.3,i:.8,z:1.5,b:T,q:'Para mermeladas, ates y rellenos de fruta.',c:'Mezcla con unas 5 partes de azúcar, agrega en lluvia y hierve. El ácido va al final.',f:'La normal necesita mucha azúcar y ácido. Para poca azúcar busca la que dice “bajo metoxilo”.'},
+{id:'alginato',n:'Alginato de sodio',g:['Gelificar'],a:.5,i:.5,z:1,b:'del líquido con sabor',q:'Perlas tipo caviar: gotea esta mezcla en el baño de calcio.',c:'Licúa y deja reposar en refrigeración hasta que salgan las burbujas.',f:'Si el líquido es ácido o lácteo se espesa antes de tiempo.'},
+{id:'calcio',n:'Cloruro de calcio',g:['Gelificar'],a:.5,i:.5,z:1,b:'del agua del baño',q:'Baño para formar las perlas de alginato.',c:'Disuelve en agua, sumerge de 1 a 3 minutos y enjuaga en agua limpia.',f:'Amarga si no enjuagas.'},
+{id:'lecitina',n:'Lecitina de soya',g:['Unir','Espuma y miga'],a:.3,i:.5,z:1,b:T,q:'Une agua con grasa; ayuda en aderezos, chocolate, pan y espumas.',c:'Disuélvela en la parte de grasa, o en el líquido si buscas espuma.',f:'Mucha deja sabor a frijol. Contiene soya, que es alérgeno.'},
+{id:'citrato',n:'Citrato de sodio',g:['Unir'],a:2,i:3,z:4,b:'del peso del queso',q:'Salsa de queso lisa que no se corta ni suelta grasa.',c:'Disuelve en el líquido caliente y agrega el queso rallado poco a poco.',f:'Es salado: baja la sal de la receta. No es lo mismo que ácido cítrico.'},
+{id:'citrico',n:'Ácido cítrico',g:['Sabor','Color y duración'],a:.1,i:.15,z:.5,b:T,q:'Acidez limpia que despierta sabores de fruta y aviva colores rojos.',c:'Disuelve en un poco de agua y agrega al final, probando.',f:'Corta la leche y debilita algunas gomas si entra al principio.'},
+{id:'msg',n:'Glutamato monosódico',g:['Sabor'],a:.1,i:.3,z:.5,b:T,q:'Sabor umami en caldos, salsas, carnes y botanas.',c:'Disuélvelo junto con la sal y baja un poco la sal.',f:'Si sabe “a caldo de sobre”, te pasaste.'},
+{id:'bicarbonato',n:'Bicarbonato de sodio',g:['Espuma y miga','Color y duración'],a:.3,i:.5,z:1,b:'del peso de la harina',q:'Esponja y dora. Necesita algo ácido en la receta.',c:'Cierne con la harina y hornea pronto.',f:'Sabor a jabón: sobró bicarbonato o faltó ácido.'},
+{id:'polvo',n:'Polvo para hornear',g:['Espuma y miga'],a:3,i:4,z:5,b:'del peso de la harina',q:'Levanta masas y rebozados sin necesitar ácido.',c:'Mezcla en seco y no batas de más después.',f:'Si sube y se hunde, probablemente es demasiado.'},
+{id:'glucosa',n:'Jarabe de glucosa o maíz',g:['Cremosidad'],a:3,i:5,z:10,b:T,q:'Evita que el azúcar cristalice; nieves más suaves y caramelos lisos.',c:'Quita parte del azúcar de la receta, no lo sumes encima.',f:'De más queda chicloso.'},
+{id:'lechepolvo',n:'Leche descremada en polvo',g:['Cremosidad','Espuma y miga'],a:2,i:3,z:5,b:T,q:'Más cuerpo en helados y mejor color en panes.',c:'Mezcla con los secos o licúa en frío.',f:'Mucha deja textura arenosa en helados. Contiene leche.'},
+{id:'ascorbico',n:'Ácido ascórbico (vitamina C)',g:['Color y duración'],a:.1,i:.2,z:.3,b:'del peso de la fruta',q:'Evita que manzana, aguacate o plátano se pongan cafés.',c:'Disuelve en poca agua y baña la fruta recién cortada.',f:'Retrasa la oxidación, pero no conserva el alimento.'},
+{id:'fosfato',n:'Fosfato (tripolifosfato)',g:['Carnes'],a:.2,i:.3,z:.5,b:'del peso de carne más agua',q:'Carnes y embutidos más jugosos y con mejor liga.',c:'Disuélvelo en agua fría antes que la sal.',f:'Queda ahulado o con sabor a jabón si te pasas.',o:'No pases de 0.5 %. Debe decir “grado alimenticio”.'},
+{id:'transglut',n:'Transglutaminasa',g:['Carnes'],a:.5,i:.75,z:1,b:'del peso de la carne',q:'“Pegamento” para unir piezas de carne o pescado.',c:'Espolvorea, une, envuelve apretado y refrigera varias horas.',f:'Si no pega, puede estar vieja: pierde fuerza rápido.',o:'No respires el polvo. La carne unida se cuece completa por dentro, como si fuera molida.'},
+{id:'sorbato',n:'Sorbato de potasio',g:['Color y duración'],a:.05,i:.05,z:.1,b:T,q:'Frena hongos y levaduras en mezclas ácidas.',c:'Disuelve en un poco de agua y mezcla muy bien.',f:'Casi no sirve si la mezcla no es ácida.',o:'No reemplaza la refrigeración ni hace segura una conserva casera. No pases de 0.1 %.'},
+{id:'benzoato',n:'Benzoato de sodio',g:['Color y duración'],a:.05,i:.05,z:.1,b:T,q:'Conservador para bebidas y salsas ácidas.',c:'Disuélvelo en agua antes de agregar el ácido.',f:'De más se siente picoso o amargo.',o:'No pases de 0.1 % ni lo combines con vitamina C. No reemplaza la refrigeración.'},
+{id:'cura',n:'Sal de cura (nitrito)',g:['Carnes'],q:'Para jamón, tocino y embutidos.',c:'Úsala solo con una receta probada y la dosis exacta de la etiqueta del producto.',f:'No es sal de mesa, aunque se parezca.',o:'De más es tóxica. Aquí no hay calculadora a propósito: con esta no se experimenta. Guárdala rotulada y aparte.'}];
+const GOALS=[...new Set(LAB.flatMap(x=>x.g))];
+
+/* ---------- estado y guardado ---------- */
+let S={v:'recetas',q:'',cat:'',est:'',goal:''},drafts={},D={recetas:new Map,pruebas:new Map,fotos:new Map,conf:{tengo:[],apr:{}}},listo=false,db=null,sample=null,down=null,assets=null,verFoto=false,pend=null,modo='',ultV='';
+const LS='sazonlab1',ls={g(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hoy=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fecha=s=>{const p=String(s||'').split('-').map(Number);return p.length==3&&p[0]?new Date(p[0],p[1]-1,p[2]).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):''};
+let tt;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3200)};
+const ask=(msg,si)=>new Promise(r=>{$('dmsg').textContent=msg;$('dsi').textContent=si;const d=$('dlg');let ok=false;$('dsi').onclick=()=>{ok=true;d.close()};$('dno').onclick=()=>d.close();d.onclose=()=>r(ok);d.showModal()});
+const local=()=>ls.s(LS,{recetas:[...D.recetas.values()],pruebas:[...D.pruebas.values()],fotos:[...D.fotos.values()],conf:D.conf});
+async function put(col,o){
+  if(!listo){toast('Todavía estoy conectando. Intenta en un momento.');return false}
+  o=JSON.parse(JSON.stringify(o));
+  if(db){try{await db.doc(col+'/'+o.id).set(o)}catch(e){toast('No se pudo guardar. Tu texto sigue aquí; intenta otra vez.');return false}}
+  if(col=='config')D.conf=o;else D[col].set(o.id,o);
+  if(!db&&!local()){toast('Este navegador no dejó guardar. Haz un respaldo en Ajustes.');return false}
+  return true}
+async function del(col,id){
+  if(db){try{await db.doc(col+'/'+id).delete()}catch(e){toast('No se pudo borrar.');return false}}
+  D[col].delete(id);if(!db)local();return true}
+const FORM=['editar','prueba','mejorar','importar','foto','pregunta','pedir','compartir'];
+const clave=()=>[S.v,S.id||'',S.tid||''].join(':');
+const guardaD=()=>{ls.s(LS+'d',drafts)};
+const limpia=()=>{delete drafts[clave()];guardaD()};
+const foto=()=>{const o={};m.querySelectorAll('input[id],textarea[id],select[id]').forEach(e=>{if(e.type!='file'&&!e.readOnly)o[e.id]=/checkbox|radio/.test(e.type)?e.checked:e.value});return o};
+function go(v,x={}){S={q:S.q,cat:S.cat,est:S.est,fam:S.fam,goal:S.goal,lg:S.lg,lq:S.lq,calc:S.calc,peso:S.peso,fin:S.fin,son:S.son,fid:S.fid,fpaso:S.fpaso,ftid:S.ftid,...x,v};render();scrollTo(0,0)}
+
+/* ---------- ingredientes ---------- */
+const FR={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125};
+const G={kg:1000,g:1,gr:1,grs:1,gramo:1,gramos:1,kilo:1000,kilos:1000,mg:.001,ml:1,mililitros:1,l:1000,lt:1000,litro:1000,litros:1000,oz:28.35,onza:28.35,onzas:28.35,lb:453.6,lbs:453.6,libra:453.6,libras:453.6};
+const RX=/^((?:\d+(?:[.,]\d+)?)?\s*[½¼¾⅓⅔⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?)\s*(?:(kilos?|kg|gramos?|grs?|g|mg|mililitros|ml|litros?|lt|l|onzas?|oz|libras?|lbs?)(?![\p{L}\d])\.?)?\s*(.*)$/iu;
+const num=s=>{let t=0;for(const p of s.replace(/([½¼¾⅓⅔⅛])/g,' $1').trim().split(/\s+/)){if(FR[p])t+=FR[p];else if(p.includes('/')){const[a,b]=p.split('/');t+=b>0?a/b:0}else t+=parseFloat(p.replace(',','.'))||0}return t};
+const parse=l=>{const x=RX.exec(l.trim());if(!x)return{n:l,g:null};const c=num(x[1]),u=(x[2]||'').toLowerCase();return{c,u,n:x[3],g:u?c*G[u]:null}};
+const fmt=(c,u)=>{if(!u){const e=Math.floor(c+1e-6),r=c-e;for(const k in FR)if(Math.abs(r-FR[k])<.02)return(e||'')+k}return String(+c.toFixed(c<1?3:c<10?2:c<100?1:0))};
+const gr=x=>(x<1?x.toFixed(2):x<10?x.toFixed(1):Math.round(x).toLocaleString('es-MX'))+' g';
+const lin=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const pesoDe=ing=>ing.reduce((a,l)=>a+(parse(l).g||0),0);
+
+/* ---------- pruebas ---------- */
+const deR=id=>[...D.pruebas.values()].filter(t=>t.rid==id).sort((a,b)=>(a.creado||0)-(b.creado||0));
+const prom=t=>{const a=[t.sabor,t.textura,t.apariencia].filter(x=>x>0);return a.length?a.reduce((x,y)=>x+y,0)/a.length:0};
+const mejor=id=>Math.max(0,...deR(id).map(prom));
+let k=0;
+const jar=(v,col)=>{const c='c'+(++k),y=68-(v/5)*50;return `<svg viewBox="0 0 60 74" role="img" aria-label="${v?v.toFixed(1)+' de 5':'Sin calificar'}"><defs><clipPath id="${c}"><path d="M12 15h36q8 6 8 15v31q0 8-8 8H12q-8 0-8-8V30q0-9 8-15"/></clipPath></defs><g clip-path="url(#${c})"><path d="M0 0H60V74H0Z" fill="light-dark(#fff,#4a2030)"/>${v?`<path d="M0 ${y}q15-5 30 0t30 0V74H0Z" fill="${col}"/><path d="M42 ${y}H60V74H42Z" fill="#0002"/>`:''}<path d="M10 28v26" stroke="#fff9" stroke-width="4" stroke-linecap="round"/></g><path d="M12 15h36q8 6 8 15v31q0 8-8 8H12q-8 0-8-8V30q0-9 8-15" fill="none" stroke="light-dark(#b98a9a,#a5647c)" stroke-width="2"/><rect x="10" y="7" width="40" height="8" rx="3" fill="#8f1239"/><circle cx="30" cy="5" r="3.500" fill="#cfe763"/></svg>`};
+
+/* ---------- fotos ---------- */
+const okA=x=>/^[\w.-]{1,120}$/.test(x||''),esLoc=a=>String(a).startsWith('loc-'),LF=new Map,urlF=f=>esLoc(f.aid)?LF.get(f.aid)||'':'/_blob/'+f.aid;
+/* fotos guardadas en este navegador cuando no hay conexión con la cuenta */
+const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('sazonlab',1);q.onupgradeneeded=()=>q.result.createObjectStore('fotos');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+const idbO=async(modo,fn)=>{const d=await idb();try{return await new Promise((r,j)=>{const t=d.transaction('fotos',modo),q=fn(t.objectStore('fotos'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>j(t.error)})}finally{d.close()}};
+const puedeFoto=()=>db?!!assets:listo;
+const fotosDe=id=>[...D.fotos.values()].filter(f=>f.rid==id&&okA(f.aid)&&urlF(f)).sort((a,b)=>(a.creado||0)-(b.creado||0));
+const porta=r=>{const a=fotosDe(r.id);return a.find(f=>f.id==r.portada)||a.find(f=>f.tipo=='real')||a.find(f=>f.tipo=='ia')||null};
+async function chica(file){const u=URL.createObjectURL(file);try{const i=new Image;i.src=u;await i.decode();const k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('foto')),'image/jpeg',.86))}finally{URL.revokeObjectURL(u)}}
+async function subeFoto(blob,o){let a;
+  if(!db){const aid='loc-'+nid();try{await idbO('readwrite',s=>s.put(blob,aid))}catch{toast('Este navegador no dejó guardar la foto.');return false}LF.set(aid,URL.createObjectURL(blob));
+    return put('fotos',{id:nid(),fecha:hoy(),creado:Date.now(),pie:'',tid:'',tipo:'real',...o,aid})}
+  if(!assets){toast('Las fotos en línea no están disponibles ahorita. Recarga la página.');return false}
+  try{a=await assets.upload(blob)}catch(e){toast(e?.message?'No se subió: '+e.message:'No se pudo subir la foto.');return false}
+  if(await put('fotos',{id:nid(),fecha:hoy(),creado:Date.now(),pie:'',tid:'',tipo:'real',...o,aid:a.id}))return true;try{await assets.delete(a.id)}catch{}return false}
+async function quitaFoto(f){if(!await del('fotos',f.id))return false;try{if(esLoc(f.aid)){await idbO('readwrite',s=>s.delete(f.aid));LF.delete(f.aid)}else await assets?.delete(f.aid)}catch{}return true}
+
+/* ---------- vistas ---------- */
+const op=(a,s)=>a.map(([v,t])=>`<option value="${esc(v)}"${v==s?' selected':''}>${esc(t)}</option>`).join('');
+const atras=(a,t)=>`<button class="t" data-a="${a}">← ${t}</button>`;
+const RID=()=>D.recetas.get(S.id);
+const V={
+recetas(){return aviG()+V.recetas0()},
+recetas0(){
+  if(!D.recetas.size)return `<div class="vacio"><h2>Su recetario está por estrenarse</h2><p>Escriban la primera receta, peguen una que ya tengan o carguen el ejemplo para ver cómo se registran las pruebas.</p><div class="row"><button class="b p" data-a="nueva">Escribir receta</button><button class="b" data-a="nav" data-x="importar">Pegar receta</button><button class="b l" data-a="ejemplo">Cargar ejemplo</button></div></div><div style="margin-top:16px">${tipHoy()}</div>`;
+  return `<div class="stk"><div class="row"><input id="q" type="search" aria-label="Buscar" placeholder="Buscar por nombre, ingrediente o persona" value="${esc(S.q)}" style="flex:1 1 230px"><button class="b l" data-a="pedir">Pedir receta</button><button class="b p" data-a="album">Álbum familiar</button></div>
+  <div class="two"><select id="fc" aria-label="Categoría">${op([['','Todas las categorías'],...Object.keys(CATS).map(c=>[c,c])],S.cat)}</select><select id="fe" aria-label="Avance">${op([['','Cualquier avance'],...Object.entries(EST)],S.est)}</select></div><div><button class="chip" data-a="solofam" aria-pressed="${!!S.fam}">Solo recetas de la familia</button></div><div class="lista" id="lista"></div>${tipHoy()}</div>`},
+ver(){const r=RID();if(!r)return V.falta();const f=(S.por||r.porciones||1)/(r.porciones||1),w=pesoDe(r.ing),ts=deR(r.id),col=CATS[r.cat]||CATS.Otro,ph=porta(r),fs=fotosDe(r.id);
+  return `<div class="stk big"><div class="stk"><div>${atras('volver','Recetas')}</div>${ph?`<img class="porta" src="${esc(urlF(ph))}" alt="${esc(ph.pie||r.nombre)}">${ph.tipo=='ia'?'<p class="s">Imagen creada con IA.</p>':''}`:''}<h1>${esc(r.nombre)}</h1><p class="s">${[r.cat,EST[r.estado],r.tiempo].filter(Boolean).map(esc).join(', ')}${/^https:\/\//.test(r.fuente)?`. <a href="${esc(r.fuente)}" target="_blank" rel="noopener">Ver original</a>`:r.fuente?'. Fuente: '+esc(r.fuente):''}</p>
+  <div class="row"><button class="b p" data-a="cocinar">Cocinar</button><button class="b l" data-a="mejorar">Mejorar con IA</button><button class="b" data-a="prueba">Registrar prueba</button><button class="b" data-a="foto">Fotos</button><button class="b" data-a="compartir">Compartir</button><button class="b" data-a="editar">Editar</button></div>${r.de||r.hist||r.ocas?`<div class="mem"><h2>${r.de?'Receta de '+esc(r.de):'Nuestro recuerdo'}</h2>${r.hist?`<p>${esc(r.hist)}</p>`:''}${r.ocas?`<small>La hacemos en: ${esc(r.ocas)}</small>`:''}</div>`:''}${r.notas?`<p style="white-space:pre-wrap">${esc(r.notas)}</p>`:''}</div>
+  ${cons(r.consejos,'cr')}
+  <div class="det"><section class="stk"><div class="row sp"><h2>Ingredientes</h2><div class="por"><button class="b" data-a="por" data-x="-1" aria-label="Menos porciones">−</button><span>${f*(r.porciones||1)} porc.</span><button class="b" data-a="por" data-x="1" aria-label="Más porciones">+</button></div></div>
+  ${ings(r.ing,f)}
+  ${w?`<p class="s">Peso medido: ${gr(w*f)}. El porcentaje es contra ese total; lo que está en tazas, cucharadas o piezas no cuenta.</p><button class="t" data-a="dosis" data-x="${w*f}">Calcular un aditivo para estos ${gr(w*f)}</button>`:'<p class="s">Si pesan los ingredientes en gramos, aquí aparecerán los porcentajes para dosificar aditivos.</p>'}</section>
+  <section class="stk"><h2>Preparación</h2>${r.pasos.length?`<ol class="pasos">${r.pasos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>`:'<p class="s">Sin pasos todavía.</p>'}</section></div>
+  ${fs.length?`<section class="stk"><h2>Fotos y momentos</h2>${gal(fs)}</section>`:''}
+  <section class="stk"><h2>Evolución</h2>${ts.length?`<div class="evo">${ts.map((t,i)=>`<button data-a="abre" data-x="${esc(t.id)}">${jar(prom(t),col)}Prueba ${i+1}<br>${esc(RES[t.estado]||'')}</button>`).join('')}</div>${ts.map((t,i)=>[t,i]).reverse().map(([t,i])=>prue(t,i,r)).join('')}`:'<p class="s">Aún no hay pruebas. Cada una se vuelve un vitrolero que se llena según la calificación.</p>'}
+  ${r.original?'<button class="t" data-a="original">Volver a la receta original</button>':''}</section></div>`},
+falta:()=>`<div class="stk"><p>No encontré esa receta. Quizá se borró en otro dispositivo.</p><div><button class="b" data-a="volver">Ver recetas</button></div></div>`,
+editar(){const r=S.pre||RID()||{};
+  return `<form class="stk" id="fr"><div>${atras('cancela','Cancelar')}</div><h1>${S.id?'Editar receta':S.pre?'Revisa y guarda':'Nueva receta'}</h1>${S.pre?.avisos?.length?`<div class="ojo"><b>Revisa antes de guardar</b><ul class="pu">${S.pre.avisos.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>`:''}
+  <label class="f">Nombre<input id="e-nom" required maxlength="120" value="${esc(r.nombre)}"></label>
+  <div class="two"><label class="f">Categoría<select id="e-cat">${op(Object.keys(CATS).map(c=>[c,c]),r.cat||'Platillos')}</select></label><label class="f">Avance<select id="e-est">${op(Object.entries(EST),r.estado||'idea')}</select></label><label class="f">Porciones<input id="e-por" type="number" min="1" max="500" inputmode="numeric" value="${esc(r.porciones||4)}"></label><label class="f">Tiempo<input id="e-tie" placeholder="45 min" value="${esc(r.tiempo)}"></label></div>
+  <label class="f">Ingredientes<small>Uno por renglón. De preferencia en gramos: “2 g CMC”.</small><textarea id="e-ing" rows="9" placeholder="500 g agua&#10;120 g azúcar&#10;2 limones">${esc((r.ing||[]).join('\n'))}</textarea></label>
+  <label class="f">Preparación<small>Un paso por renglón. Si escribes “10 minutos”, el modo cocina te pone el temporizador.</small><textarea id="e-pas" rows="8">${esc((r.pasos||[]).join('\n'))}</textarea></label>
+  <label class="f">Notas<textarea id="e-not" rows="3">${esc(r.notas)}</textarea></label>
+  <details${r.consejos?' open':''}><summary>Consejos de la IA</summary><textarea id="e-con" rows="8" aria-label="Consejos de la IA">${esc(r.consejos)}</textarea></details>
+  <details${r.fam||r.de||r.hist?' open':''}><summary>Receta de la familia</summary><div class="stk"><div class="chips"><label><input type="checkbox" id="e-fam"${r.fam?' checked':''}><span>Incluir en el álbum familiar</span></label></div><div class="two"><label class="f">¿De quién viene?<input id="e-de" placeholder="Mi abuela" value="${esc(r.de)}"></label><label class="f">¿Cuándo la hacen?<input id="e-oca" placeholder="Navidad, domingos" value="${esc(r.ocas)}"></label></div><label class="f">La historia o el recuerdo<textarea id="e-his" rows="4" placeholder="A qué huele, quién la cocinaba, qué pasó ese día">${esc(r.hist)}</textarea></label></div></details>
+  <label class="f">Fuente o link<input id="e-fue" value="${esc(r.fuente)}"></label>
+  <div class="row"><button class="b p">Guardar receta</button>${S.id?'<button type="button" class="t" data-a="borraR">Borrar receta</button>':''}</div></form>`},
+prueba(){const r=RID();if(!r)return V.falta();const t=S.pre||D.pruebas.get(S.tid)||{},cal=(id,n)=>`<fieldset class="chips"><legend>${n}</legend>${[1,2,3,4,5].map(i=>`<label><input type="radio" name="${id}" id="${id}${i}" value="${i}"${t[id]==i?' checked':''}><span>${i}</span></label>`).join('')}</fieldset>`;
+  return `<form class="stk" id="fp" style="gap:20px"><div>${atras('cancela','Cancelar')}</div><h1>${S.tid?'Editar prueba':'Registrar prueba'}</h1><p class="s">${esc(r.nombre)}</p>
+  ${S.tid&&t.consejos?`<div class="ad stk" style="padding:17px"><h3>Lo que dijo la IA</h3><p class="con">${esc(t.consejos)}</p></div>`:''}<label class="f">¿Qué cambiaron esta vez?<textarea id="p-cam" rows="3" required placeholder="Agregamos 0.2 % de CMC mezclado con el azúcar">${esc(t.cambio)}</textarea></label>
+  <fieldset class="chips"><legend>¿Cómo salió?</legend>${Object.entries(RES).map(([v,n])=>`<label><input type="radio" name="p-res" id="p-res-${v}" value="${v}"${(t.estado||'hacer')==v?' checked':''}><span>${n}</span></label>`).join('')}</fieldset>
+  <div class="two">${cal('sabor','Sabor')}${cal('textura','Consistencia')}${cal('apariencia','Apariencia')}</div>
+  <label class="f">¿Qué aprendieron?<textarea id="p-apr" rows="3" placeholder="Quedó más cremosa, pero la próxima con menos ácido">${esc(t.aprend)}</textarea></label>
+  <div class="two"><label class="f">Fecha<small>Vacía cuenta como hoy.</small><input id="p-fec" type="date" value="${esc(t.fecha)}"></label><label class="f">¿Quién cocinó?<small>Opcional.</small><input id="p-qui" value="${esc(t.quien)}"></label></div>
+  <details${S.pre?.consejos?' open':''}><summary>Consejos de la IA</summary><textarea id="p-con" rows="8" aria-label="Consejos de la IA">${esc(t.consejos)}</textarea></details>
+  <details${S.pre?' open':''}><summary>Cantidades y pasos de esta versión</summary><div class="stk"><p class="s">Cambia aquí lo que fue distinto. La receta principal no se toca hasta que la adopten.</p><label class="f">Ingredientes<textarea id="p-ing" rows="8">${esc((t.ing||r.ing).join('\n'))}</textarea></label><label class="f">Preparación<textarea id="p-pas" rows="7">${esc((t.pasos||r.pasos).join('\n'))}</textarea></label></div></details>
+  <div class="row"><button class="b p">Guardar prueba</button>${S.tid?'<button type="button" class="t" data-a="borraP">Borrar prueba</button>':''}</div></form>`},
+cocinar(){const r=RID();if(!r)return V.falta();const t=D.pruebas.get(S.tid),x=t||r,p=x.pasos,i=Math.min(S.paso||0,p.length),f=t?1:(S.por||r.porciones||1)/(r.porciones||1),mn=mins(p[i]||'');
+  return `<div class="stk"><div class="row sp">${atras('ver','Salir')}<span class="s">${i<p.length?`Paso ${i+1} de ${p.length}`:'Terminado'}</span></div>
+  <div class="coc"><p>${i<p.length?esc(p[i]):p.length?'¡Listo! Pruébenla antes de que se acabe y apunten cómo quedó.':'Esta receta no tiene pasos escritos.'}</p><div class="stk">${mn?`<div><button class="b l" data-a="timer" data-x="${mn}">Poner ${mn<1?Math.round(mn*60)+' segundos':mn+' min'}</button></div>`:''}<div id="reloj" role="timer" hidden></div><div class="row">${i?'<button class="b" data-a="paso" data-x="-1">Anterior</button>':''}${i<p.length?'<button class="b l" data-a="paso" data-x="1">Siguiente</button>':'<button class="b l" data-a="califica">Apuntar cómo quedó</button>'}<button class="b" data-a="para" id="para" hidden>Quitar tiempo</button></div></div></div>
+  <details id="ci"><summary>Ingredientes</summary>${ings(x.ing,f)}</details>${cons(x.consejos,'cc')}</div>`},
+mejorar(){const r=RID();if(!r)return V.falta();
+  return `<div class="stk" style="gap:22px"><div>${atras('ver',esc(r.nombre))}</div><h1>Mejorar con IA</h1>
+  <fieldset class="chips"><legend>¿Qué quieren mejorar?</legend>${METAS.map((x,i)=>`<label><input type="checkbox" id="g${i}"><span>${x}</span></label>`).join('')}</fieldset>
+  <label class="f">¿Qué le pasa hoy, o qué les gustaría?<textarea id="i-pro" rows="3" placeholder="Queda muy dura al sacarla del congelador"></textarea></label>
+  <fieldset class="chips"><legend>Aditivos y químicos de cocina</legend>${[['libre','Úsalos si ayudan'],['si','Quiero usar alguno'],['no','Sin aditivos'],['quita','Quitar los que tiene']].map(([v,n],i)=>`<label><input type="radio" name="adi" id="adi-${v}" value="${v}"${i?'':' checked'}><span>${n}</span></label>`).join('')}</fieldset>
+  <div class="chips"><label><input type="checkbox" id="i-ten"><span>Solo con lo que tengo (${D.conf.tengo.length} marcados en Laboratorio)</span></label></div>
+  <label class="f">Alergias, equipo o límites<input id="i-lim" placeholder="Sin nuez; tengo licuadora y horno chico"></label>
+  <section class="stk"><h2>Tu prompt</h2><textarea id="i-out" rows="9" readonly aria-label="Prompt generado"></textarea><div class="row"><button class="b p" data-a="copia" data-x="i-out">Copiar prompt</button><button class="b l" data-a="iaMejora" id="ia" hidden>Preguntarle a Claude aquí</button></div><p class="hint">Sirve en Claude, ChatGPT, Gemini o la que usen.</p></section>
+  <div id="resp" class="resp" hidden></div>
+  <section class="stk"><h2>Guardar la respuesta</h2><label class="f">Respuesta de la IA<small>Pégala completa; se guarda como una prueba por hacer, con todo y consejos, sin tocar tu receta.</small><textarea id="i-res" rows="5"></textarea></label><div><button class="b p" data-a="dePrompt">Convertir en prueba</button></div></section></div>`},
+importar(){return `<div class="stk" style="gap:22px"><h1>Traer una receta</h1>
+  <label class="f">Link<small>Opcional. Se guarda como fuente y se agrega al prompt.</small><input id="t-url" type="url" inputmode="url" placeholder="https://"></label>
+  <label class="f">Texto de la receta<small>De una página, la descripción de un video, su transcripción, o la respuesta que te dio otra IA.</small><textarea id="t-txt" rows="9"></textarea></label>
+  <div class="row"><button class="b p" data-a="acomoda">Acomodar texto</button><button class="b l" data-a="iaTrae" id="ia" hidden>Acomodar con Claude</button><button class="b" data-a="copiaTrae">Copiar prompt para otra IA</button></div><p class="s" id="t-est" role="status"></p>
+  <section class="stk"><h2>Desde una foto</h2><p>Para la libreta de la abuela, la hoja con manchas o la página de un libro que tengan.</p><label class="f">Foto de la receta<input id="t-foto" type="file" accept="image/jpeg,image/png,image/webp"></label><div class="chips" id="t-gw"${puedeFoto()?'':' hidden'}><label><input type="checkbox" id="t-gua" checked><span>Guardar también la foto original</span></label></div><div class="row"><button class="b l" data-a="iaFoto" id="iaf"${sample&&verFoto?'':' hidden'}>Leer con Claude</button><button class="b" data-a="copiaFoto">Copiar prompt para otra IA</button></div><p class="hint">En otra IA, adjunta la foto junto con el prompt y pega aquí arriba su respuesta.</p></section>
+  <section class="stk"><h2>¿Solo tienes el link?</h2><p>La app no puede abrir páginas ni ver videos por su cuenta. Según de dónde venga:</p>
+  <details open><summary>YouTube</summary><p>Pega el link arriba, toca “Copiar prompt para otra IA” y pégalo en Gemini, que puede consultar videos de YouTube. Copia su respuesta, pégala en el cuadro de texto y toca “Acomodar texto”.</p></details>
+  <details><summary>TikTok, Instagram o Facebook</summary><p>Copia la descripción del video, donde muchas veces viene la receta. Si solo la dicen hablando, dicta o escribe lo principal, aunque quede desordenado, y usa la IA para acomodarlo.</p></details>
+  <details><summary>Página de recetas</summary><p>Selecciona desde los ingredientes hasta el último paso, copia y pega. Si trae títulos de “Ingredientes” y “Preparación”, se acomoda sin IA.</p></details></section></div>`},
+lab(){const a=LAB.find(x=>x.id==S.calc)||LAB[2];
+  return `<div class="stk big"><div class="stk"><h1>Laboratorio</h1><p>Dosis de arranque para cocina casera. Usen siempre producto que diga “grado alimenticio” y, si la etiqueta indica otra dosis, manda la etiqueta.</p></div>
+  <section class="stk"><h2>Calculadora de dosis</h2><div class="two"><label class="f">Aditivo<select id="c-ad">${op(LAB.filter(x=>x.i).map(x=>[x.id,x.n]),a.id)}</select></label><label class="f"><span id="c-b"></span><input id="c-g" type="number" inputmode="decimal" min="0" value="${esc(S.peso??1000)}"></label></div><div class="dosis" id="c-r"></div><p class="s" id="c-t"></p></section>
+  <section class="stk"><h2>¿Qué quieren lograr?</h2><div class="chips">${['',...GOALS].map(g=>`<button class="chip" data-a="goal" data-x="${g}" aria-pressed="${S.goal==g}">${g||'Todo'}</button>`).join('')}</div>
+  ${LAB.filter(x=>!S.goal||x.g.includes(S.goal)).map(x=>`<details><summary>${x.n}${x.i?` <span class="s">${x.a} a ${x.z} %</span>`:''}</summary><div class="stk"><p>${x.q}</p>${x.i?`<p><b>Dosis:</b> empieza con ${x.i} % ${x.b}.</p>`:''}<p><b>Cómo:</b> ${x.c}</p><p><b>Si falla:</b> ${x.f}</p>${x.o?`<p class="ojo"><b>Cuidado:</b> ${x.o}</p>`:''}<div class="row"><button class="chip" style="background:var(--bg)" data-a="tengo" data-x="${x.id}" aria-pressed="${D.conf.tengo.includes(x.id)}">${D.conf.tengo.includes(x.id)?'Lo tengo':'Marcar que lo tengo'}</button>${x.i?`<button class="t" data-a="usa" data-x="${x.id}">Calcular</button>`:''}</div></div></details>`).join('')}</section></div>`},
+aprender(){const n=GUIA.lecciones.length,d=GUIA.lecciones.filter(l=>D.conf.apr[l.id]=='domino').length;
+  return `<div class="stk big"><div class="stk"><h1>Aprender a cocinar mejor</h1><p>Técnicas de casa, una a la vez. Lean una, practíquenla esa semana y márquenla cuando ya les salga.</p>
+  <div class="bar"><span>Ya nos salen ${d} de ${n}</span><div><i style="width:${d/n*100}%"></i></div></div></div>
+  <button class="hero" data-a="lec" data-x="cortes"><h2>Los cortes básicos</h2>${tabla(4)}</button>
+  <section class="stk"><div class="row sp"><h2>Prompts para preguntarle a la IA</h2></div><div class="chips">${GUIA.prompts.map(p=>`<button class="chip" data-a="preg" data-x="${p.id}">${p.t}</button>`).join('')}</div></section>
+  <section class="stk"><h2>Todas las lecciones</h2><input id="lq" type="search" aria-label="Buscar lección" placeholder="Buscar: arroz, chiles, olla express" value="${esc(S.lq)}"><div class="chips">${['',...GUIA.grupos].map(g=>`<button class="chip" data-a="lg" data-x="${g}" aria-pressed="${(S.lg||'')==g}">${g||'Todas'}</button>`).join('')}</div><div class="lec" id="lec"></div></section></div>`},
+leccion(){const L=GUIA.lecciones,i=Math.max(0,L.findIndex(l=>l.id==S.id)),l=L[i],a=D.conf.apr[l.id]||'',sg=L[(i+1)%L.length];
+  return `<div class="stk" style="gap:24px"><div class="stk"><div>${atras('aprende','Aprender')}</div><h1>${l.t}</h1><p style="font-size:20px;max-width:34em">${l.r}</p></div>
+  ${l.v?VIS[l.v]():''}<ul class="pu">${l.p.map(x=>`<li>${x}</li>`).join('')}</ul>
+  ${l.o?`<p class="ojo"><b>Cuidado:</b> ${l.o}</p>`:''}<div class="two"><div class="ad stk" style="padding:17px;align-content:start"><h3>Error común</h3><p>${l.e}</p></div><div class="ad stk" style="padding:17px;align-content:start"><h3>Para practicar</h3><p>${l.x}</p></div></div>
+  <div class="row">${[['practico','Practicando'],['domino','Ya nos sale']].map(([v,t])=>`<button class="chip" data-a="apr" data-x="${v}" aria-pressed="${a==v}">${t}</button>`).join('')}<button class="b l" data-a="pregL" data-x="${l.id}">Preguntarle más a la IA</button></div>
+  <button class="t" data-a="lec" data-x="${sg.id}">Siguiente: ${sg.t} →</button></div>`},
+pregunta(){return `<div class="stk" style="gap:20px"><div>${atras('aprende','Aprender')}</div><h1>Pregúntale a la IA</h1>
+  <label class="f">Tipo de ayuda<select id="u-tip">${op(GUIA.prompts.map(p=>[p.id,p.t]),S.id||'tecnica')}</select></label>
+  <label class="f"><span id="u-lab"></span><textarea id="u-txt" rows="4">${esc(S.pre||'')}</textarea></label>
+  <label class="f">Equipo, alergias o presupuesto<small>Opcional.</small><input id="u-lim" placeholder="Estufa, horno, olla express; sin nuez"></label>
+  <section class="stk"><h2>Tu prompt</h2><textarea id="i-out" rows="8" readonly aria-label="Prompt generado"></textarea><div class="row"><button class="b p" data-a="copiaQ">Copiar prompt</button><button class="b l" data-a="iaPreg" id="ia" hidden>Preguntarle a Claude aquí</button></div></section>
+  <div id="resp" class="resp" hidden></div><textarea id="u-res" hidden></textarea><div id="u-gua" hidden><button class="b p" data-a="guardaQ">Guardar como receta</button></div></div>`},
+foto(){const r=RID();if(!r)return V.falta();const fs=fotosDe(r.id),ts=deR(r.id);
+  return `<div class="stk" style="gap:24px"><div>${atras('ver',esc(r.nombre))}</div><h1>Fotos</h1>${fs.length?gal(fs,1):''}
+  <section class="stk"><h2>Agregar una foto</h2>${puedeFoto()?`${db?'':'<p class="s">Se guardará solo en este navegador.</p>'}<label class="f">Imagen<small>Tómala al momento o elige una guardada.</small><input id="f-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  <fieldset class="chips"><legend>¿Qué es?</legend>${[['real','Foto real'],['ia','Creada con IA'],['doc','Receta escrita']].map(([v,t],i)=>`<label><input type="radio" name="f-t" id="f-t-${v}" value="${v}"${i?'':' checked'}><span>${t}</span></label>`).join('')}</fieldset>
+  <label class="f">Pie de foto o recuerdo<input id="f-pie" maxlength="200" placeholder="Cumpleaños en casa, primera vez que salió perfecta"></label>${ts.length?`<label class="f">¿De qué prueba es?<select id="f-tid">${op([['','De la receta en general'],...ts.map((t,i)=>[t.id,'Prueba '+(i+1)])],'')}</select></label>`:''}<div><button class="b p" data-a="sube">Guardar foto</button></div>`:'<p>Estoy conectando con el lugar donde se guardan las fotos. Si en un minuto no aparece el botón, recarga la página.</p>'}</section>
+  <section class="stk"><h2>Prompt para la imagen</h2><fieldset class="chips"><legend>¿Qué necesitas?</legend>${[['crea','Crear una imagen desde cero'],['mejora','Mejorar mi foto real']].map(([v,t],i)=>`<label><input type="radio" name="f-m" id="f-m-${v}" value="${v}"${i?'':' checked'}><span>${t}</span></label>`).join('')}</fieldset>
+  <div class="two"><label class="f">Estilo<select id="f-est">${op([['casera','Casera y cálida'],['mex','Mesa mexicana'],['revista','Revista de cocina'],['oscuro','Fondo oscuro y dramático'],['blanco','Fondo blanco y limpio']],'casera')}</select></label><label class="f">Toma<select id="f-ang">${op([['45','De tres cuartos'],['arriba','Desde arriba'],['cerca','Muy de cerca']],'45')}</select></label><label class="f">Formato<select id="f-for">${op([['horizontal 4:3','Horizontal, para la portada'],['cuadrado 1:1','Cuadrado'],['vertical 9:16','Vertical, para historias']],'horizontal 4:3')}</select></label></div>
+  <label class="f">Cómo se ve en realidad<small>Color, plato, adornos. Así se parecerá al de ustedes.</small><textarea id="f-det" rows="3" placeholder="Salsa rojo oscuro, en cazuela de barro, con ajonjolí y arroz al lado"></textarea></label>
+  <textarea id="f-out" rows="8" readonly aria-label="Prompt para la imagen"></textarea><div><button class="b p" data-a="copia" data-x="f-out">Copiar prompt</button></div><p class="hint">Pégalo en una IA que cree imágenes. Guarda el resultado y súbelo aquí como “Creada con IA”.</p></section>
+  <details><summary>Cinco trucos para tu foto real</summary><ul class="pu"><li>Luz de ventana de lado, con la luz de la cocina apagada. Sin flash.</li><li>Limpia la lente y la orilla del plato.</li><li>Sopas, pizzas y platones se ven mejor desde arriba; hamburguesas, pasteles y guisos altos, casi de frente.</li><li>Pon solo una o dos cosas alrededor: el chile, una servilleta, la cazuela.</li><li>Toma varias en el primer minuto, cuando todavía brilla y humea.</li></ul></details></div>`},
+compartir(){const r=RID();if(!r)return V.falta();const p=porta(r);
+  return `<div class="stk" style="gap:22px"><div>${atras('ver',esc(r.nombre))}</div><h1>Compartir receta</h1>
+  <label class="f">Dedicatoria<small>Opcional. Sale impresa arriba.</small><input id="h-ded" maxlength="140" placeholder="Para mi mamá, la que me enseñó"></label>
+  <fieldset class="chips"><legend>Tamaño de letra</legend><label><input type="radio" name="h-t" id="h-t-g"><span>Muy grande</span></label><label><input type="radio" name="h-t" id="h-t-n" checked><span>Grande</span></label></fieldset>
+  <fieldset class="chips"><legend>¿Qué incluir?</legend>${p?'<label><input type="checkbox" id="h-fo" checked><span>Foto</span></label>':''}${r.de||r.hist?'<label><input type="checkbox" id="h-hi" checked><span>Historia</span></label>':''}${r.notas?'<label><input type="checkbox" id="h-no" checked><span>Notas</span></label>':''}</fieldset>
+  <section class="stk"><h2>Hoja para imprimir</h2><p>PDF tamaño carta, con cuadritos para palomear y renglones para apuntar cambios a mano. Mándalo a quien lo vaya a imprimir.</p><div><button class="b p" data-a="hojaPDF">Descargar PDF</button></div></section>
+  <section class="stk"><h2>Imagen para celular</h2><p>Para mandarla por mensaje y verla sin imprimir.</p><div class="row"><button class="b l" data-a="hojaImg">Descargar imagen</button><button class="b" data-a="hojaTxt">Copiar como texto</button></div></section></div>`},
+pedir(){const l=D.conf.link||'';return `<div class="stk" style="gap:22px"><div>${atras('volver','Recetas')}</div><h1>Pedir una receta</h1><div class="two"><label class="f">¿A quién?<small>Opcional.</small><input id="d-qui" placeholder="Mamá" maxlength="60"></label><label class="f">¿Qué platillo?<small>Opcional.</small><input id="d-pla" placeholder="Mole de olla" maxlength="100"></label></div>
+  <fieldset class="chips"><legend>¿Cómo la va a contestar?</legend><label><input type="radio" name="d-m" id="d-m-link" value="link"${l?' checked':''}><span>En la página sencilla</span></label><label><input type="radio" name="d-m" id="d-m-chat" value="chat"${l?'':' checked'}><span>Ahí mismo en el chat</span></label></fieldset>
+  <label class="f">Mensaje<textarea id="d-out" rows="9" readonly></textarea></label><p class="ojo" id="d-avi" hidden>Falta guardar abajo el link de tu página. Mientras, usa “Ahí mismo en el chat”.</p>
+  <div class="row"><a class="b l link" id="d-wa" target="_blank" rel="noopener">Abrir WhatsApp</a><button class="b" data-a="copia" data-x="d-out">Copiar mensaje</button></div>
+  <section class="stk"><h2>Cuando te conteste</h2><p>Copia su mensaje completo y pégalo en Traer. Se acomoda solo, con su historia, y lo revisas antes de guardar.</p><div><button class="b p" data-a="nav" data-x="importar">Pegar receta recibida</button></div></section>
+  <section class="stk"><h2>Para quien no usa celular</h2><p>Una hoja en blanco para que la escriba a mano. Alguien le toma foto y tú la subes en Traer.</p><div><button class="b" data-a="hojaBl">Descargar hoja en blanco</button></div></section>
+  <details${l?'':' open'}><summary>Link de la página sencilla</summary><div class="stk"><p class="s">Se guarda una sola vez, después de subir la página a GitHub.</p><label class="f">Link<input id="d-link" type="url" inputmode="url" placeholder="https://serg1875.github.io/receta/" value="${esc(l)}"></label><div><button class="b" data-a="guardaLink">Guardar link</button></div></div></details></div>`},
+album(){const a=[...D.recetas.values()].filter(r=>r.fam).sort((x,y)=>(x.creado||0)-(y.creado||0));
+  return `<div class="stk" style="gap:24px"><div>${atras('volver','Recetas')}</div><h1>Álbum familiar</h1>${a.length?`<div class="alb">${a.map(r=>{const p=porta(r);return `<article>${p?`<img src="${esc(urlF(p))}" alt="${esc(p.pie||r.nombre)}" loading="lazy">`:`<div class="j">${jar(mejor(r.id)||4,CATS[r.cat]||CATS.Otro).replace(/aria-label="[^"]*"/,'aria-hidden="true"')}</div>`}<div class="x"><h2 style="font-size:clamp(28px,5vw,42px)">${esc(r.nombre)}</h2>${r.de?`<b>De ${esc(r.de)}</b>`:''}${r.hist?`<p>${esc(r.hist)}</p>`:''}${r.ocas?`<span>${esc(r.ocas)}</span>`:''}<button class="b" style="color:var(--ink);background:var(--bg)" data-a="abreR" data-x="${esc(r.id)}">Ver receta</button></div></article>`}).join('')}</div>`:`<div class="vacio"><h2>Aquí van las recetas que saben a familia</h2><p>Abran una receta, toquen Editar y marquen “Incluir en el álbum familiar”. Pueden agregar de quién viene, su historia y fotos.</p><div class="row"><button class="b p" data-a="nueva">Escribir una receta</button><button class="b l" data-a="lec" data-x="familia">Cómo rescatar una receta</button></div></div>`}</div>`},
+ajustes(){return `<div class="stk big"><h1>Ajustes</h1><section class="stk"><h2>Dónde se guarda</h2><p>${db?'En línea, dentro de esta página. Lo que guarden se ve en cualquier dispositivo donde la abran con acceso.':'Solo en este navegador, en este equipo. '+donde()+' No borres los datos del navegador.'}</p>${!db&&window.claude?.use?'<div><button class="b" data-a="recarga">Volver a conectar</button></div>':''}<p class="s">Estado: abierta en ${window.claude?.use?'Claude':'una copia fuera de Claude'}; recetas en línea, ${db?'sí':'no'}; fotos en línea, ${assets?'sí':'no'}; Claude dentro de la app, ${sample?'sí':'no'}.</p></section>
+  <section class="stk"><h2>Respaldo</h2><p>${D.recetas.size} recetas y ${D.pruebas.size} pruebas. El archivo incluye recetas, pruebas, consejos y fotos. ${ls.g(LS+'-resp')?'Último respaldo: '+fecha(ls.g(LS+'-resp'))+'.':'<b>Todavía no han hecho ninguno.</b>'}</p><div class="row"><button class="b p" data-a="baja">Descargar respaldo</button><button class="b" data-a="copiaResp">Copiar respaldo sin fotos</button></div><label class="f">Restaurar desde un archivo<small>Agrega lo del respaldo; si una receta ya existe, la reemplaza.</small><input id="file" type="file" accept=".json,application/json"></label></section>
+  <section class="stk"><h2>Tres reglas para que las pruebas sirvan</h2><p>Cambien una sola cosa por prueba. Pesen los aditivos en gramos, no en cucharaditas. Dejen aparte un poco de la versión anterior para comparar lado a lado.</p></section></div>`}
+};
+const soloAqui=()=>{const o=ls.g(LS);return o&&Array.isArray(o.recetas)&&o.recetas.length?o:null};
+const aviG=()=>{if(db){const o=soloAqui();return o?`<div class="aviso stk" style="gap:8px"><b>Encontré ${o.recetas.length==1?'1 receta guardada':o.recetas.length+' recetas guardadas'} solo en este navegador.</b><span>Súbelas para verlas en todos tus dispositivos.</span><div><button class="b p" data-a="subeTodo">Subir a mi cuenta</button></div></div>`:''}
+  if(ls.g(LS+'-ok'))return '';
+  return `<div class="aviso stk" style="gap:8px"><b>Tus recetas se guardan solo en este navegador.</b><span>${donde()} Haz un respaldo de vez en cuando en Ajustes.</span><div><button class="b p" data-a="okAviso">Entendido</button></div></div>`};
+const donde=()=>window.claude?.use?'La app no se conectó con tu cuenta.':'Esta es la copia de tu computadora: es normal y funciona sin internet.';
+const tipHoy=()=>{const L=GUIA.lecciones,d=new Date,l=L[Math.floor((Date.now()-d.getTimezoneOffset()*6e4)/864e5)%L.length];return `<button class="tip" data-a="lec" data-x="${l.id}"><span>Para aprender hoy</span><b>${l.t}</b><span>${l.r}</span></button>`};
+const gal=(fs,ed)=>`<div class="fotos">${fs.map(f=>`<figure><img src="${esc(urlF(f))}" alt="${esc(f.pie||'Foto del platillo')}" loading="lazy">${f.tipo=='ia'?'<span class="ia">Creada con IA</span>':''}<figcaption>${esc(f.pie||'')}<br><span class="s">${fecha(f.fecha)}</span>${ed?`<div class="row"><button class="t" data-a="portada" data-x="${esc(f.id)}">Usar de portada</button><button class="t" data-a="borraF" data-x="${esc(f.id)}">Borrar</button></div>`:''}</figcaption></figure>`).join('')}</div>`;
+/* dibujos de cortes */
+const zan='#ee7a22',zo='#c95a10';
+const DIB={rodaja:[22,60,98].map((x,i)=>`<ellipse cx="${x}" cy="${38+i%2*6}" rx="17" ry="17" fill="${zo}"/><circle cx="${x-1}" cy="${35+i%2*6}" r="16" fill="${zan}"/><circle cx="${x-1}" cy="${35+i%2*6}" r="6" fill="#f9a04f"/>`).join(''),
+sesgo:[20,60,100].map(x=>`<g transform="rotate(-28 ${x} 38)"><ellipse cx="${x}" cy="41" rx="14" ry="27" fill="${zo}"/><ellipse cx="${x-2}" cy="38" rx="13" ry="26" fill="${zan}"/><ellipse cx="${x-2}" cy="38" rx="4" ry="12" fill="#f9a04f"/></g>`).join(''),
+juliana:[0,1,2,3,4,5,6].map(i=>`<path d="M${14+i*4} ${12+i*8}L${98+i%3*5} ${8+i*8+i%2*5}" stroke="${i%2?zan:'#f9a04f'}" stroke-width="4" stroke-linecap="round"/>`).join(''),
+cubo:[[14,30],[50,22],[84,34]].map(([x,y])=>`<path d="M${x} ${y}l8-8h20l-8 8z" fill="#f9a04f"/><path d="M${x} ${y}h20v20h-20z" fill="${zan}"/><path d="M${x+20} ${y}l8-8v20l-8 8z" fill="${zo}"/>`).join(''),
+fino:Array.from({length:34},(_,i)=>`<rect x="${12+(i*29)%94}" y="${14+(i*17)%48}" width="6" height="6" rx="1" fill="${[zan,'#f9a04f',zo][i%3]}" transform="rotate(${i*23%50} ${15+(i*29)%94} ${17+(i*17)%48})"/>`).join(''),
+pluma:[0,1,2,3,4].map(i=>`<path d="M${14+i*20} 62Q${8+i*20} 28 ${32+i*20} 12" fill="none" stroke="#a63d78" stroke-width="8" stroke-linecap="round"/><path d="M${15+i*20} 62Q${10+i*20} 28 ${32+i*20} 12" fill="none" stroke="#fbeaf4" stroke-width="5" stroke-linecap="round"/>`).join(''),
+hojas:[0,1,2,3,4].map(i=>`<path d="M10 ${14+i*12}q12-9 24 0t24 0 24 0 24 0" fill="none" stroke="${i%2?'#3f7d2c':'#5fa33f'}" stroke-width="5" stroke-linecap="round"/>`).join('')};
+DIB.baston=[12,31,50].map((y,i)=>{const x=10+i*4;return `<path d="M${x} ${y}h84l8-7h-84z" fill="#f9a04f"/><path d="M${x} ${y}h84v11h-84z" fill="${zan}"/><path d="M${x+84} ${y}l8-7v11l-8 7z" fill="${zo}"/>`}).join('');
+const tabla=n=>`<div class="tabla">${GUIA.cortes.slice(0,n).map(([k,t,m,u])=>`<div><svg viewBox="0 0 118 74" aria-hidden="true">${DIB[k]}</svg><b>${t}</b>${m}<br>${u}</div>`).join('')}</div>`;
+const barras=(a,max,tim)=>`<div class="bars">${a.map(([n,x,y])=>{const z=tim=='min'?x:y;return `<div class="bar"><span>${n}<br><span class="s">${x} a ${y} min</span></span>${tim?`<button class="chip" data-a="timer" data-x="${z}" aria-label="Poner ${z} minutos para ${n}">Poner ${z} min</button>`:''}<div><i style="width:${y/max*100}%"></i></div></div>`}).join('')}</div>`;
+const pares=a=>`<div class="par">${a.map(([x,y])=>`<div><b>${x}</b><span>${y}</span></div>`).join('')}</div>`;
+const VIS={cortes:()=>tabla(8),verduras:()=>barras(GUIA.verduras,14,'min')+'<p class="s">El botón pone el tiempo mínimo para que empiecen a probar. Son aproximados; cambian con el tamaño. Confirmen con tenedor.</p>',
+express:()=>barras(GUIA.express,55,1)+'<p class="s">Aproximados, para olla de estufa y a nivel del mar.</p>',
+vitc:()=>`<section class="stk"><h2>Vitamina C que pierde el brócoli en 5 minutos</h2><div class="bars">${GUIA.vitc.map(([n,x])=>`<div class="bar"><span>${n}</span><b>${x} %</b><div><i style="width:${x}%"></i></div></div>`).join('')}</div><p class="s">Fuente: Zeng, Nutrition &amp; Food Science, 2013. Otros estudios ponen al microondas igual o mejor que el vapor; todos coinciden en que hervir pierde más.</p></section>`,
+salar:()=>'<div class="linea"><div>0 a 3 min<br>Bien</div><div>De 3 a 40 min<br>Evítalo: superficie mojada</div><div>40 min a 24 h<br>Mejor: sazona por dentro</div></div>',
+temp:()=>`<div class="bars">${GUIA.temp.map(([n,c,fa,x])=>`<div class="bar"><span>${n}${x?`<br><span class="s">${x}</span>`:''}</span><b>${c} °C / ${fa} °F</b><div><i style="width:${(c-40)/40*100}%"></i></div></div>`).join('')}</div><p class="s">Temperaturas internas mínimas de FoodSafety.gov y USDA.</p>`,
+balance:()=>pares(GUIA.balance),rescates:()=>pares(GUIA.rescates)};
+function lecs(){const q=sinA(S.lq||'');$('lec').innerHTML=GUIA.lecciones.filter(l=>(!S.lg||l.g==S.lg)&&(!q||sinA([l.t,l.r,l.g,...l.p].join(' ')).includes(q))).map(l=>`<button data-a="lec" data-x="${l.id}"><h3>${l.t}</h3><small>${l.r}</small>${D.conf.apr[l.id]?`<i>${D.conf.apr[l.id]=='domino'?'Ya nos sale':'Practicando'}</i>`:''}</button>`).join('')||'<p class="s">No hay una lección de eso todavía. Pregúntenle a la IA con los prompts de arriba.</p>'}
+const ings=(a,f)=>{const w=pesoDe(a);return `<ul class="ing">${a.map((l,i)=>{const p=parse(l);return `<li><label><input type="checkbox" class="ck"><span>${p.c!=null&&p.c>0?`<b>${fmt(p.c*f,p.u)}${p.u?' '+esc(p.u):''}</b> `:''}${esc(p.n)}</span><em>${p.g&&w?(p.g/w*100).toFixed(p.g/w<.01?2:1)+' %':''}</em></label></li>`}).join('')}</ul>`};
+const cons=(t,id,ab)=>t?`<details id="${id}"${ab?' open':''}><summary>Consejos de la IA</summary><p class="con">${esc(t)}</p></details>`:'';
+const prue=(t,i,r)=>{const a=t.ing||[],mas=a.filter(x=>!r.ing.includes(x)),men=r.ing.filter(x=>!a.includes(x)),pz=JSON.stringify(t.pasos)!=JSON.stringify(r.pasos),ig=!mas.length&&!men.length&&!pz;
+  return `<details id="d-${esc(t.id)}"><summary>Prueba ${i+1}: ${esc(RES[t.estado]||'')}${prom(t)?', '+prom(t).toFixed(1)+' de 5':''}${r.oficial==t.id?' (receta actual)':''}</summary><div class="stk"><p class="s">${[fecha(t.fecha),t.quien].filter(Boolean).map(esc).join(', ')}</p><p style="white-space:pre-wrap"><b>Cambio:</b> ${esc(t.cambio)}</p>${prom(t)?`<p>Sabor ${t.sabor||'–'}, consistencia ${t.textura||'–'}, apariencia ${t.apariencia||'–'}</p>`:''}${t.aprend?`<p style="white-space:pre-wrap"><b>Aprendimos:</b> ${esc(t.aprend)}</p>`:''}
+  ${t.consejos?`<div><b>Consejos de la IA</b><p class="con">${esc(t.consejos)}</p></div>`:''}
+  <div><b>Contra la receta actual</b>${ig?'<p class="s">Mismos ingredientes y pasos.</p>':`<ul class="dif">${men.map(x=>`<li class="men">${esc(x)}</li>`).join('')}${mas.map(x=>`<li class="mas">+ ${esc(x)}</li>`).join('')}${pz?'<li class="s">Cambian los pasos.</li>':''}</ul>`}</div>
+  <div class="row"><button class="b p" data-a="cocinaT" data-x="${esc(t.id)}">Cocinar esta versión</button>${ig?'':`<button class="b l" data-a="adopta" data-x="${esc(t.id)}">Adoptar como receta</button>`}<button class="b" data-a="editaT" data-x="${esc(t.id)}">${t.estado=='hacer'?'Apuntar resultado':'Editar'}</button></div></div></details>`};
+const mins=s=>{const x=/(\d+(?:[.,]\d+)?)(?:\s*(?:a|-|–)\s*\d+)?\s*(segundos?|seg|minutos?|min|horas?|hrs?|h)(?![\p{L}])/iu.exec(s);if(!x)return 0;const n=parseFloat(x[1].replace(',','.'));return /^s/i.test(x[2])?n/60:/^h/i.test(x[2])?n*60:n};
+const sinA=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function lista(){const L=$('lista');if(!L)return;const q=sinA(S.q);const a=[...D.recetas.values()].filter(r=>(!S.cat||r.cat==S.cat)&&(!S.est||r.estado==S.est)&&(!S.fam||r.fam)&&(!q||sinA(r.nombre+' '+(r.de||'')+' '+r.ing.join(' ')).includes(q))).sort((x,y)=>(y.act||0)-(x.act||0));
+  L.innerHTML=a.map(r=>{const n=deR(r.id).length,ph=porta(r);return `<button class="rec" data-a="abreR" data-x="${esc(r.id)}">${ph?`<img src="${esc(urlF(ph))}" alt="" loading="lazy">`:jar(mejor(r.id),CATS[r.cat]||CATS.Otro)}<span><h3>${esc(r.nombre)}</h3><small>${esc(r.cat)}, ${n==1?'1 prueba':n+' pruebas'}</small><small>${r.fam?'De la familia'+(r.de?', '+esc(r.de):''):EST[r.estado]||''}</small></span></button>`}).join('')||'<p class="s">Nada coincide con esa búsqueda.</p>'}
+function calc(){const a=LAB.find(x=>x.id==$('c-ad').value),g=parseFloat($('c-g').value)||0;S.calc=a.id;S.peso=$('c-g').value;$('c-b').textContent='Gramos '+a.b;const d=p=>g*p/100;
+  $('c-r').innerHTML=[['Mínimo',a.a],['Para empezar',a.i],['Tope',a.z]].map(([n,p])=>`<div>${n}<b>${gr(d(p))}</b>${p} %</div>`).join('');
+  $('c-t').textContent=(g&&d(a.i)<1?'Es muy poquito para una báscula normal. Usen una de 0.01 g, o mezclen 1 g del aditivo con 9 g de azúcar y pesen '+gr(d(a.i)*10)+' de esa mezcla. ':'')+(a.o||'')}
+
+/* ---------- prompts ---------- */
+const FORMATO='```json\n{"nombre":"","cambio":"","categoria":"'+Object.keys(CATS).join(' | ')+'","porciones":4,"tiempo":"","ingredientes":["250 g azúcar","2 g CMC"],"pasos":["Un paso por elemento"]}\n```';
+function promptM(){const r=RID(),on=METAS.filter((x,i)=>$('g'+i).checked),ad=m.querySelector('[name=adi]:checked')?.value||'libre',ts=deR(r.id),ten=LAB.filter(x=>D.conf.tengo.includes(x.id)).map(x=>x.n);
+return `Eres experto en ciencia de los alimentos y cocina casera. Ayúdame a mejorar esta receta. Cocino en casa por gusto y me encanta experimentar. Responde en español sencillo.
+
+RECETA: ${r.nombre} (${r.cat}, ${r.porciones} porciones)
+Ingredientes:
+${r.ing.map(x=>'- '+x).join('\n')}
+Pasos:
+${r.pasos.map((x,i)=>i+1+'. '+x).join('\n')}${r.notas?'\nNotas: '+r.notas:''}
+
+QUÉ QUIERO MEJORAR: ${on.join(', ')||'lo que tú veas con más oportunidad'}${$('i-pro').value.trim()?'\nLo que pasa hoy o lo que busco: '+$('i-pro').value.trim():''}
+
+ADITIVOS: ${{libre:'puedes usar ingredientes técnicos (CMC, goma xantana, ácido cítrico, etc.) si de verdad ayudan.',si:'quiero usar al menos un ingrediente técnico, siempre de grado alimenticio.',no:'no uses aditivos; mejora solo con ingredientes comunes, proporciones y técnica.',quita:'quita los aditivos que tenga y dime cómo compensarlos con ingredientes comunes o técnica.'}[ad]}${$('i-ten').checked?'\nDe ingredientes técnicos solo tengo: '+(ten.join(', ')||'ninguno')+'. No propongas otros.':''}${$('i-lim').value.trim()?'\nAlergias, equipo o límites: '+$('i-lim').value.trim():''}
+${ts.length?'\nPRUEBAS QUE YA HICE (no repitas lo que falló):\n'+ts.slice(-8).map((t,i)=>`- ${RES[t.estado]}: ${t.cambio}${prom(t)?` | sabor ${t.sabor||'-'}, consistencia ${t.textura||'-'}, apariencia ${t.apariencia||'-'} (de 5)`:''}${t.aprend?' | Aprendí: '+t.aprend:''}`).join('\n')+'\n':''}
+DAME:
+1. Qué está causando el problema, en pocas palabras.
+2. El cambio principal que harías primero (uno solo, para saber si funcionó), con cantidad en gramos y en % del peso total.
+3. Cuándo y cómo se incorpora, para que no haga grumos ni se corte.
+4. Qué debo notar si salió bien, y qué ajustar si no.
+5. Dos alternativas para probar después.
+6. Advertencias reales de seguridad: dosis máxima, alérgenos, cocción o conservación. Si no estás seguro de una dosis, dilo.
+
+Al final incluye la receta completa ya con el cambio principal, exactamente en este formato (en "cambio" resume qué cambiaste; en "categoria" elige una):
+${FORMATO}`}
+function pideP(){const q=$('d-qui').value.trim(),p=$('d-pla').value.trim(),l=D.conf.link||'',web=$('d-m-link').checked,h=`Hola${q?' '+q:''}, estoy juntando las recetas que más nos gustan. ¿Me pasas ${p?'tu receta de '+p:'una receta tuya'}?`;
+  const t=web?`${h}\n\nEntra aquí, es rápido y no necesitas cuenta:\n${l?l+(p?'?platillo='+encodeURIComponent(p):''):'(falta el link)'}`:`${h}\n\nContéstame así, como te salga:\n\nReceta:\nPorciones:\nDe quién viene:\n\nIngredientes\n(uno por renglón, aunque sea "un puño")\n\nPreparación\n(los pasos)\n\nEl recuerdo\n(qué te recuerda)\n\nSi la tienes escrita a mano, mándame foto.`;
+  $('d-out').value=t;const mal=web&&!l;$('d-avi').hidden=!mal;$('d-wa').hidden=mal;$('d-wa').href='https://wa.me/?text='+encodeURIComponent(t)}
+const promptT=()=>{const u=$('t-url').value.trim(),x=$('t-txt').value.trim();return `Convierte ${x?'este texto':'el contenido de este link'} en una receta ordenada, en español.${u?'\nLink: '+u:''}
+Pasa a gramos o mililitros las cantidades cuando se pueda convertir con seguridad, y deja la medida original entre paréntesis. No inventes: si falta una cantidad, escribe "al gusto" o "(cantidad no indicada)". Si no puedes abrir el link o ver el video, dímelo en lugar de adivinar la receta.
+Responde solo con este formato (en "categoria" elige una; deja "cambio" vacío):
+${FORMATO}${x?'\n\nTEXTO:\n'+x:''}`};
+const pideQ=()=>GUIA.prompts.find(p=>p.id==$('u-tip').value)||GUIA.prompts[0];
+function ayudaQ(){const p=pideQ();$('u-lab').textContent=p.l;$('u-txt').placeholder=p.h}
+function promptQ(){const p=pideQ();ayudaQ();return `Eres un cocinero con mucha experiencia, buen maestro y conocedor de la ciencia de la cocina. Cocino en casa con mi hijo, por gusto, y queremos aprender a cocinar más rico. Responde en español sencillo, con cantidades en gramos y mililitros cuando aplique.
+
+${p.l.replace(/[¿?]/g,'').toUpperCase()}: ${$('u-txt').value.trim()||'(escribe aquí lo tuyo)'}${$('u-lim').value.trim()?'\nEQUIPO, ALERGIAS O PRESUPUESTO: '+$('u-lim').value.trim():''}
+
+${p.i}
+
+Si algo tiene riesgo (temperaturas, conservación, alérgenos), dilo claro. Si te falta un dato importante, pregúntamelo. Si no estás seguro de algo, dilo.${p.r?`\n\nCuando ya tengas una receta concreta, inclúyela al final exactamente en este formato (en "categoria" elige una):\n${FORMATO}`:''}`}
+function promptF(){const r=RID(),me=$('f-m-mejora').checked,e={casera:'mesa de casa, luz cálida de tarde, ambiente familiar, con pequeñas imperfecciones naturales',mex:'mesa mexicana con barro, talavera o madera y textiles de colores, luz natural',revista:'fotografía editorial de revista de cocina, composición cuidada y estilismo sencillo',oscuro:'fondo oscuro, luz lateral dramática, colores profundos',blanco:'fondo blanco limpio, luz pareja y sombra suave'}[$('f-est').value],a={45:'ángulo de tres cuartos, a la altura de quien está sentado a la mesa',arriba:'toma cenital, directamente desde arriba',cerca:'acercamiento con textura visible y fondo desenfocado'}[$('f-ang').value],d=$('f-det').value.trim(),f=$('f-for').value;
+return me?`Mejora la foto que adjunto de este platillo: ${r.nombre}.
+Conserva la misma comida, porción, plato y lugar: debe seguir siendo reconocible como nuestro platillo real. No agregues ingredientes ni cambies personas.
+Corrige: balance de blancos, exposición, sombras duras y ruido. Realza de forma natural textura, brillo y color. Quita solo manchas en la orilla del plato y distracciones pequeñas del fondo.
+Encuadre: ${a}, solo si se logra recortando la foto. Formato ${f}.${d?'\nEn realidad se ve así: '+d:''}
+Resultado realista, sin aspecto plástico, sin texto, logotipos ni marcas de agua.`
+:`Crea una fotografía realista de comida: ${r.nombre}${r.cat!='Otro'?' ('+r.cat.toLowerCase()+')':''}.
+Ingredientes principales, para que se vea fiel: ${r.ing.slice(0,12).map(x=>parse(x).n).join(', ')||'los propios del platillo'}.${d?'\nCómo se ve el nuestro: '+d:''}
+Estilo: ${e}.
+Toma: ${a}. Formato ${f}. Luz suave de lado, enfoque en el platillo, textura apetitosa y porción realista.
+No muestres ingredientes crudos que ya están cocidos o molidos en el platillo. Sin texto, sin logotipos, sin marcas de agua, sin manos ni personas, sin cubiertos deformes.`}
+const promptFR=()=>`Transcribe la receta de la foto adjunta a una receta ordenada, en español. Respeta las palabras y cantidades originales; no la corrijas ni la mejores. Si una palabra no se lee bien, pon tu mejor lectura seguida de "(?)". No inventes lo que falte: escribe "(cantidad no indicada)". Si la foto no contiene una receta, dilo.
+Responde solo con este formato (en "categoria" elige una; deja "cambio" vacío):
+${FORMATO}`;
+const PLANT=/^(?:250 g azúcar|2 g CMC)$/;
+const plantilla=o=>[].concat(o.pasos||[]).some(x=>/^un paso por elemento$/i.test(String(x).trim()))||(!o.nombre&&[].concat(o.ingredientes||[]).every(x=>PLANT.test(String(x).trim())));
+const bloques=s=>{const bl=[...s.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].map(x=>({t:x[1],de:x[0]}));
+  /* objetos sueltos: se siguen las llaves respetando las comillas */
+  for(let i=s.indexOf('{');i>=0;i=s.indexOf('{',i+1)){let n=0,q=false,j=i;for(;j<s.length;j++){const c=s[j];if(q){if(c=='\\')j++;else if(c=='"')q=false}else if(c=='"')q=true;else if(c=='{')n++;else if(c=='}'&&!--n)break}if(j<s.length&&!n){const t=s.slice(i,j+1);if(/ingredientes|pasos/.test(t)){bl.push({t,de:t});i=j}}}
+  return bl.reverse()};
+const lee=t=>{for(const x of [t,t.replace(/[“”]/g,'"')])try{const o=JSON.parse(x);if(o&&typeof o=='object'&&(o.ingredientes||o.pasos))return o}catch{}return null};
+const hallaJ=s=>{for(const b of bloques(s)){const o=lee(b.t);if(o&&!plantilla(o))return{o:norm(o),de:b.de}}
+  const a=s.indexOf('{'),z=s.lastIndexOf('}'),o=a>=0&&z>a?lee(s.slice(a,z+1)):null;return o&&!plantilla(o)?{o:norm(o),de:s.slice(a,z+1)}:null};
+const sacaJ=s=>hallaJ(s)?.o||null;
+/* la explicación de la IA, sin el bloque de datos */
+const consejosDe=s=>{const h=hallaJ(s);let t=h?s.replace(h.de,''):s;return t.replace(/```(?:json)?\s*```/g,'').replace(/^\s*json\s*$/gim,'').replace(/\*\*|__/g,'').replace(/^#+\s*/gm,'').replace(/^\s*[-*_]{3,}\s*$/gm,'').replace(/^(\s*)\*\s+/gm,'$1- ').replace(/\n{3,}/g,'\n\n').trim()};
+/* quita el prompt de la app si venía pegado junto con la receta */
+const sinPrompt=s=>{let t=s.replace(/Convierte (?:este texto|el contenido de este link) en una receta ordenada[\s\S]*?(?:TEXTO:|$)/,m=>/TEXTO:$/.test(m)?'\n':bloques(m).length?m.slice(m.lastIndexOf('}')+1).replace(/^\s*```/,''):'\n');
+  t=t.replace(/Transcribe la receta de la foto adjunta[\s\S]*?"Un paso por elemento"\]\}\s*(?:```)?/,'\n');
+  for(const b of bloques(t)){const o=lee(b.t);if(o&&plantilla(o))t=t.replace(b.de,'')}return t};
+/* textos que perdieron sus renglones al copiarse */
+const despega=s=>s.split('\n').map(l=>l.length<160||!/[\p{Ll}\d)](?=\p{Lu}\p{Ll}{3})|[.!?](?=\p{Lu})|\p{L}\d/u.test(l)?l:l.replace(/\s{3,}/g,'\n').replace(/([.!?])(?=\p{Lu})/gu,'$1\n').replace(/(\p{Ll}|\))(?=\p{Lu}\p{Ll})/gu,'$1\n').replace(/([\p{L})])(?=[\d½¼¾⅓⅔⅛])/gu,'$1\n')).join('\n');
+const norm=o=>{const f=a=>(Array.isArray(a)?a:lin(a)).map(x=>(x&&typeof x=='object'?Object.values(x).join(' '):String(x)).replace(/\s*\n\s*/g,' ').trim()).filter(Boolean);return{nombre:String(o.nombre||''),cambio:String(o.cambio||''),cat:CATS[o.categoria]?o.categoria:'Otro',porciones:Math.max(1,parseInt(o.porciones)||4),tiempo:String(o.tiempo||''),ing:f(o.ingredientes||[]),pasos:f(o.pasos||[])}};
+const CAMPO=[['nombre',/^(?:receta|nombre(?: del platillo)?|platillo)\s*:\s*(.*)$/i],['quien',/^me la pas[aó]\s*:\s*(.*)$/i],['cat',/^tipo\s*:\s*(.*)$/i],['porciones',/^porciones\s*:\s*(.*)$/i],['tiempo',/^tiempo\s*:\s*(.*)$/i],['de',/^de qui[eé]n viene\s*:\s*(.*)$/i],['ocas',/^la hacemos en\s*:\s*(.*)$/i]];
+const SECC=[[1,/^(ingredientes|ingredients)\b/i],[2,/^(preparaci[oó]n|procedimiento|instrucciones|pasos|elaboraci[oó]n|modo de|m[eé]todo|method|directions|instructions|steps)/i],[3,/^(?:el secreto|notas)\b/i],[4,/^el recuerdo\b/i]];
+function texto(s0){const s1=sinPrompt(s0),h=hallaJ(s1),av=[];
+  if(h){const et=/^(?:me la pas[aó]|de qui[eé]n viene|la hacemos en)\s*:/im.test(s1);if(!et)return{...h.o,consejos:consejosDe(s1)};
+    const e=renglones(s1.replace(h.de,''));return{...e,...h.o,nombre:h.o.nombre||e.nombre,tiempo:h.o.tiempo||e.tiempo,cat:h.o.cat=='Otro'?e.cat:h.o.cat,pasos:h.o.pasos.length?h.o.pasos:e.pasos}}
+  const s2=despega(s1),o=renglones(s2);
+  if(s1!=s0)av.push('Venía mezclado un prompt para IA; lo quité.');if(s2!=s1)av.push('El texto venía pegado sin renglones y lo separé.');if(o.dos)av.push('Venían dos listas de ingredientes; dejé la más larga.');
+  if(!o.nombre)av.push('No encontré el nombre.');if(!o.ing.length)av.push('No encontré los ingredientes.');if(!o.pasos.length)av.push('No encontré la preparación.');
+  delete o.dos;o.avisos=av;return o}
+function renglones(s){const o={nombre:'',cat:'Otro',porciones:4,tiempo:'',ing:[],pasos:[],de:'',ocas:'',hist:'',notas:''};let z=0,quien='';const hist=[],sec=[];let otra1=null;s=s.replace(/\ufffd/g,'');
+  /* encabezados que WhatsApp agrega al copiar varios mensajes */
+  s=s.replace(/^[\u200e\u200f]?\[\d[^\]\n]{4,40}\]\s[^:\n]{1,60}:\s/gm,'').replace(/^\((?:uno por renglón|los pasos|qué te recuerda)[^)\n]*\)$/gm,'');
+  const p=/(?:porciones|rinde|para|servings|serves|raciones)\D{0,14}(\d+)/i.exec(s)||/(\d+)\s*(?:porciones|raciones|personas|servings)/i.exec(s);if(p)o.porciones=+p[1]||4;
+  otra:for(let l of lin(s)){const h=l.replace(/^[^\p{L}\d]+/u,'').replace(/[*_\s]+$/,'');
+    if(z<3)for(const[k,rx]of CAMPO){const x=rx.exec(h);if(x){const v=x[1].replace(/^[*_\s]+/,'').trim();if(k=='cat'){if(CATS[v])o.cat=v}else if(k=='porciones')o.porciones=parseInt(v)||o.porciones;else if(k=='quien')quien=v;else o[k]=v;continue otra}}
+    if(z<4&&h.length<45)for(const[n,rx]of SECC)if(rx.test(h)&&(z<3||n>2)){if(n==1&&z>=2&&o.ing.length&&/^ingredientes?\s*(?:\(.*\))?\s*:?$/i.test(h)){otra1=o.ing;o.ing=[]}z=n;const r=n>2?h.replace(/^[^:]*:?\s*/,''):'';if(r&&h.includes(':'))(n==3?sec:hist).push(r);continue otra}
+    if(z==3){sec.push(l);continue}if(z==4){hist.push(l);continue}
+    l=l.replace(/^[-•*·▪–✅☑️\s]+/u,'');if(!l)continue;
+    const cant=RX.test(l)&&l.length<90&&!/^\d+\s*[.)-]\s/.test(l);
+    if(z==2||(!z&&!cant&&o.ing.length))o.pasos.push(l.replace(/^(paso\s*)?\d+\s*[.):-]+\s*/i,''));
+    else if(z==1||cant)o.ing.push(l);
+    else if(!o.nombre&&l.length<90)o.nombre=l}
+  if(otra1){o.dos=true;if(otra1.length>o.ing.length)o.ing=otra1}
+  /* contado de corrido: un paso por oración */
+  if(o.pasos.length==1&&o.pasos[0].length>110)o.pasos=o.pasos[0].split(/(?<=[.!?])\s+(?=[\p{Lu}¿¡])/u);
+  o.hist=hist.join('\n');o.notas=sec.join('\n');if(quien)o.fuente='Me la pasó '+quien;if(o.de||o.hist||quien)o.fam=true;
+  return o}
+
+/* ---------- pintar ---------- */
+let timerI,beep;
+function reloj(){const w=$('reloj'),pi=$('pild'),on=!!S.fin,e=w||pi;pi.hidden=!on||!!w;if(w){w.hidden=!on;$('para').hidden=!on}if(!on)return;const q=Math.max(0,Math.ceil((S.fin-Date.now())/1000));e.textContent=q?(q>=3600?Math.floor(q/3600)+':'+String(Math.floor(q%3600/60)).padStart(2,'0'):Math.floor(q/60))+':'+String(q%60).padStart(2,'0'):'¡Tiempo!'}
+setInterval(()=>{reloj();if(S.fin&&Date.now()>=S.fin&&!S.son){S.son=1;toast('¡Tiempo! Revisen la cocina.');try{for(let i=0;i<6;i++){const o=beep.createOscillator(),g=beep.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(beep.destination);o.start(beep.currentTime+i*.5);o.stop(beep.currentTime+i*.5+.25)}}catch{}}},500);
+const puntoA=()=>document.querySelector('nav [data-x=ajustes]').classList.toggle('punto',listo&&!db);
+const cierraF=()=>{$('fabm').hidden=true;$('fabb').setAttribute('aria-expanded',false)};
+function render(){
+  document.body.dataset.v=S.v;$('fab').hidden=!listo||FORM.includes(S.v)||S.v=='cocinar';cierraF();puntoA();
+  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.x==S.v||(b.dataset.x=='aprender'&&['leccion','pregunta'].includes(S.v))||(b.dataset.x=='recetas'&&!['importar','lab','ajustes','aprender','leccion','pregunta'].includes(S.v));on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+  if(!listo){m.innerHTML=modo=='lento'?'<p>Sigo conectando con sus recetas. Revisen el internet; en cuanto responda, aparecen aquí.</p>':'<p>Abriendo el recetario…</p>';ultV='';return}
+  const abiertos=[...m.querySelectorAll('details[open][id]')].map(d=>d.id);
+  m.innerHTML=V[S.v]();ultV=clave();
+  abiertos.forEach(i=>{const e=$(i);if(e)e.open=true});
+  const d=FORM.includes(S.v)&&drafts[clave()];
+  if(d){for(const i in d){const e=$(i);if(e&&!e.readOnly&&e.type!='file')typeof d[i]=='boolean'?e.checked=d[i]:e.value=d[i]}
+    m.insertAdjacentHTML('afterbegin','<div class="aviso">Recuperé lo que estabas escribiendo.<button class="t" data-a="descarta">Descartar</button></div>')}
+  if(S.v=='recetas')lista();if(S.v=='lab')calc();if(S.v=='mejorar')$('i-out').value=promptM();if(S.v=='aprender')lecs();if(S.v=='foto')$('f-out').value=promptF();if(S.v=='pregunta')$('i-out').value=promptQ();if(S.v=='pedir')pideP();reloj();
+  if($('ia'))$('ia').hidden=!sample}
+const remoto=()=>{if(!listo)return;if(ultV==clave()){if(S.v=='recetas'&&$('lista')&&D.recetas.size)return lista();if(FORM.includes(S.v)||['cocinar','lab','aprender','leccion'].includes(S.v))return}render()};
+
+/* ---------- compartir ---------- */
+const cargaPDF=()=>window.jspdf?Promise.resolve():new Promise((r,j)=>{const x=document.createElement('script');x.src='jspdf.js';x.onload=r;x.onerror=j;document.head.append(x)});
+async function opcH(r){const o={grande:$('h-t-g').checked,dedica:$('h-ded').value.trim(),historia:!!$('h-hi')?.checked,notas:!!$('h-no')?.checked},p=$('h-fo')?.checked?porta(r):null;
+  if(p)try{const i=new Image;i.src=urlF(p);await i.decode();const w=1110,h=840,k=Math.max(w/i.naturalWidth,h/i.naturalHeight),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,(w-i.naturalWidth*k)/2,(h-i.naturalHeight*k)/2,i.naturalWidth*k,i.naturalHeight*k);o.img=i;o.foto={src:c.toDataURL('image/jpeg',.85),ia:p.tipo=='ia'}}catch{toast('No pude incluir la foto.')}return o}
+
+/* ---------- acciones ---------- */
+const copia=async s=>{try{await navigator.clipboard.writeText(s);toast('Copiado')}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();toast(ok?'Copiado':'No se pudo copiar. Selecciona el texto y cópialo a mano.')}};
+const aData=b=>new Promise((r,j)=>{const x=new FileReader;x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(b)});
+const deData=u=>{const[a,b]=u.split(','),t=/^data:(image\/(?:jpeg|png|webp|gif));base64$/.exec(a);if(!t)throw 0;const x=atob(b),y=new Uint8Array(x.length);for(let i=0;i<x.length;i++)y[i]=x.charCodeAt(i);return new Blob([y],{type:t[1]})};
+async function guardaArch(n,b){try{if(down){await down.save({filename:n,data:b});return true}if(window.claude?.use){toast('Aquí no se puede descargar.');return false}const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);return true}catch(e){if(e?.code!='declined')toast('No se pudo descargar.');return false}}
+const nomA=s=>String(s).replace(/[^\p{L}\d ]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,60)||'receta';
+const resp=()=>JSON.stringify({app:'sazonlab',fecha:hoy(),recetas:[...D.recetas.values()],pruebas:[...D.pruebas.values()],fotos:[...D.fotos.values()],conf:D.conf},null,1);
+const fallaIA=e=>e?.code=='rate_limited'?'Claude está ocupado o llegaste al límite de uso. Intenta más tarde, o copia el prompt.':'No se pudo consultar aquí. Copia el prompt y pégalo en tu IA.';
+const aRevisar=(o,u)=>{delete drafts['editar::'];limpia();go('editar',{pre:{...o,fuente:u||o.fuente||'',estado:'idea'}})};
+const A={
+recarga(){location.reload()},
+async subeTodo(x,b){const o=soloAqui();if(!o||!db)return;b.disabled=true;b.textContent='Subiendo…';const pausa=()=>new Promise(r=>setTimeout(r,150));let mal=0;
+  for(const c of ['recetas','pruebas'])for(const r of o[c]||[])if(!D[c].has(r.id)){if(!await put(c,r)){render();return}await pausa()}
+  for(const f of o.fotos||[])if(!D.fotos.has(f.id)){let bl=null;try{bl=esLoc(f.aid)?await idbO('readonly',s=>s.get(f.aid)):null}catch{}
+    if(esLoc(f.aid)){if(!bl||!assets||!await subeFoto(bl,{...f,aid:undefined}))mal++}await pausa()}
+  const t=[...new Set([...D.conf.tengo,...(o.conf?.tengo||[])])];if(!await put('config',{...D.conf,id:'app',tengo:t,apr:{...o.conf?.apr,...D.conf.apr},link:D.conf.link||o.conf?.link||''}))mal++;
+  if(mal){toast('Subí las recetas, pero algo quedó pendiente. Vuelve a intentarlo en un momento.')}else{ls.s(LS+'-respaldo',o);try{localStorage.removeItem(LS)}catch{}toast('Listo, ya están en tu cuenta')}render()},
+compartir:()=>go('compartir',{id:S.id}),
+async hojaPDF(x,b){const r=RID();b.disabled=true;b.textContent='Preparando…';try{await cargaPDF();const o=await opcH(r);if(await guardaArch(nomA(r.nombre)+'.pdf',HOJA.receta(r,o)))toast('Hoja lista')}catch(e){toast('No se pudo hacer el PDF. Prueba con la imagen.')}b.disabled=false;b.textContent='Descargar PDF'},
+async hojaImg(x,b){const r=RID();b.disabled=true;try{const o=await opcH(r);if(await guardaArch(nomA(r.nombre)+'.jpg',await HOJA.imagen(r,o,o.img)))toast('Imagen lista')}catch{toast('No se pudo hacer la imagen. Prueba con el PDF.')}b.disabled=false},
+hojaTxt(){const r=RID(),h=$('h-hi')?.checked;copia([$('h-ded').value.trim(),'Receta: '+r.nombre,'Porciones: '+r.porciones,r.tiempo?'Tiempo: '+r.tiempo:'',h&&r.de?'De quién viene: '+r.de:'','\nIngredientes',...r.ing.map(i=>'- '+i),'\nPreparación',...r.pasos.map((p,i)=>i+1+'. '+p),r.notas&&$('h-no')?.checked?'\nNotas\n'+r.notas:'',h&&r.hist?'\nEl recuerdo\n'+r.hist:''].filter(Boolean).join('\n'))},
+async hojaBl(x,b){b.disabled=true;try{await cargaPDF();if(await guardaArch('Hoja para receta.pdf',HOJA.blanco('')))toast('Hoja lista')}catch{toast('No se pudo hacer la hoja.')}b.disabled=false},
+fab(){const a=$('fabm').hidden;$('fabm').hidden=!a;$('fabb').setAttribute('aria-expanded',a)},pedir:()=>go('pedir'),
+async guardaLink(){let u=$('d-link').value.trim().split(/[?#]/)[0];if(!/^https:\/\/[^\s"<>]+$/.test(u))return toast('El link debe empezar con https://');if(await put('config',{...D.conf,id:'app',link:u})){$('d-m-link').checked=true;$('d-link').value=u;drafts[clave()]=foto();guardaD();pideP();toast('Link guardado')}},
+nav:x=>go(x),album:()=>go('album'),aprende:()=>go('aprender'),lec:x=>go('leccion',{id:x}),
+solofam(x,b){S.fam=!S.fam;b.setAttribute('aria-pressed',S.fam);lista()},
+lg(x){S.lg=x;m.querySelectorAll('[data-a=lg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x==x));lecs()},
+async apr(x,b){const a={...D.conf.apr},id=S.id;a[id]=a[id]==x?'':x;if(await put('config',{...D.conf,id:'app',apr:a})&&S.id==id)m.querySelectorAll('[data-a=apr]').forEach(c=>c.setAttribute('aria-pressed',a[id]==c.dataset.x))},
+preg(x){go('pregunta',{id:x})},pregL(x){const l=GUIA.lecciones.find(y=>y.id==x);delete drafts['pregunta:tecnica:'];go('pregunta',{id:'tecnica',pre:l.t+'. Ya sé lo básico: '+l.r+' Quiero profundizar.'})},
+copiaQ(){if(!$('u-txt').value.trim())return toast('Escribe primero lo que quieres preguntar.');copia($('i-out').value)},
+guardaQ(){const o=sacaJ($('u-res').value);if(o){o.consejos=consejosDe($('u-res').value);limpia();aRevisar(o,'Creada con ayuda de IA')}},
+foto:()=>go('foto',{id:S.id}),
+async portada(x){if(await put('recetas',{...RID(),portada:x}))toast('Portada lista')},
+async borraF(x){const f=D.fotos.get(x);if(f&&await ask('¿Borrar esta foto? No se puede deshacer.','Borrar')&&await quitaFoto(f))render()},
+async sube(x,b){const f=$('f-file').files[0],c=clave();if(!f)return toast('Elige primero una imagen.');b.disabled=true;b.textContent='Guardando…';
+  const o={rid:S.id,tipo:m.querySelector('[name=f-t]:checked').value,pie:$('f-pie').value.trim(),tid:$('f-tid')?.value||''};let ok=false;
+  try{ok=await subeFoto(await chica(f),o)}catch{toast('No pude abrir esa imagen. Prueba con JPG o PNG.')}
+  if(ok){delete drafts[c];guardaD();toast('Foto guardada');if(clave()==c)render()}else{b.disabled=false;b.textContent='Guardar foto'}},
+copiaFoto:()=>copia(promptFR()),
+async iaFoto(x,b){const f=$('t-foto').files[0],e=$('t-est'),c=clave();if(!f)return toast('Elige primero la foto de la receta.');const g=$('t-gua').checked&&puedeFoto();b.disabled=true;e.textContent='Claude está leyendo la foto…';e.scrollIntoView({block:'center'});
+  let bl;try{bl=await chica(f)}catch{e.textContent='No pude abrir esa imagen. Prueba con JPG o PNG.';b.disabled=false;return}
+  try{const r=await sample(promptFR(),{images:[bl],modelTier:'default'});if(clave()!=c)return;const o=sacaJ(r.text);if(o){aRevisar({...o,foto:g},'');pend=g?bl:null;return}e.textContent='No encontré una receta clara: '+r.text.slice(0,300)}catch(z){e.textContent=fallaIA(z)}b.disabled=false},
+async iaPreg(x,b){if(!$('u-txt').value.trim())return toast('Escribe primero lo que quieres preguntar.');const c=clave(),e=$('resp'),ver=s=>s.replace(/```json[\s\S]*$/,'').replace(/\*\*|^#+ /gm,'').trim();b.disabled=true;e.hidden=false;$('u-gua').hidden=true;e.textContent='Pensando…';
+  try{const r=await sample(promptQ(),{modelTier:'default',onText:({text})=>{if(clave()==c&&$('resp'))$('resp').textContent=ver(text)||'Pensando…'}});if(clave()!=c||!$('u-res'))return;$('resp').textContent=ver(r.text);$('u-res').value=r.text;$('u-gua').hidden=!sacaJ(r.text)}catch(z){if($('resp'))$('resp').textContent=fallaIA(z)}b.disabled=false},
+volver:()=>go('recetas'),ver:()=>go('ver',{id:S.id}),nueva:()=>go('editar'),
+abreR:x=>go('ver',{id:x}),editar:()=>go('editar',{id:S.id}),mejorar:()=>go('mejorar',{id:S.id}),prueba:()=>go('prueba',{id:S.id}),
+cancela(){limpia();S.id?go('ver',{id:S.id}):go('recetas')},descarta(){limpia();render()},
+por(x){const r=RID();S.por=Math.max(1,(S.por||r.porciones||1)+ +x);render()},
+abre(x){const d=$('d-'+x);d.open=true;d.scrollIntoView({block:'center'})},
+cocinar:()=>go('cocinar',{id:S.id,por:S.por}),cocinaT:x=>go('cocinar',{id:S.id,tid:x}),editaT:x=>go('prueba',{id:S.id,tid:x}),
+paso(x){S.paso=Math.max(0,(S.paso||0)+ +x);render()},
+timer(x){try{beep=beep||new AudioContext();beep.resume()}catch{}S.fin=Date.now()+x*60000;S.son=0;S.fid=S.v=='cocinar'?S.id:'';S.fpaso=S.paso;S.ftid=S.tid;reloj();if(S.v!='cocinar')toast('Temporizador puesto: '+x+' min')},
+async irTimer(){if(S.fid&&D.recetas.has(S.fid))return go('cocinar',{id:S.fid,tid:S.ftid,paso:S.fpaso});if(Date.now()>=S.fin||await ask('¿Quitar el temporizador?','Quitar'))A.para()},para(){S.fin=0;S.son=0;reloj()},
+califica(){S.fin=0;go('prueba',{id:S.id,tid:S.tid})},
+dosis(x){go('lab',{peso:Math.round(x)})},goal(x){S.goal=x;const y=scrollY;render();scrollTo(0,y)},usa(x){S.calc=x;$('c-ad').value=x;calc();$('c-ad').scrollIntoView({block:'center'})},
+async tengo(x,b){const t=D.conf.tengo,n=t.includes(x)?t.filter(y=>y!=x):[...t,x];if(await put('config',{...D.conf,id:'app',tengo:n})){const on=n.includes(x);b.setAttribute('aria-pressed',on);b.textContent=on?'Lo tengo':'Marcar que lo tengo'}},
+copia:x=>copia($(x).value),copiaTrae(){if(!$('t-url').value.trim()&&!$('t-txt').value.trim())return toast('Pega primero un link o un texto.');copia(promptT())},
+acomoda(){const s=$('t-txt').value.trim();if(!s)return toast('Pega primero el texto de la receta. Con puro link no alcanza.');const o=texto(s);if(!o.ing.length&&!o.pasos.length)return $('t-est').textContent='No encontré ingredientes ni pasos en ese texto. Revisa que esté completo o usa el prompt para otra IA.';aRevisar(o,$('t-url').value.trim())},
+async iaTrae(x,b){if(!$('t-txt').value.trim())return toast('Claude necesita el texto; desde aquí no puede abrir links ni videos.');const c=clave(),u=$('t-url').value.trim(),e=$('t-est');b.disabled=true;e.textContent='Claude está acomodando la receta…';
+  try{const r=await sample(promptT(),{modelTier:'default'});if(clave()!=c)return;const o=sacaJ(r.text);if(o)return aRevisar(o,u);e.textContent='La respuesta no vino como receta: '+r.text.slice(0,300)}catch(z){e.textContent=fallaIA(z)}b.disabled=false},
+async iaMejora(x,b){const c=clave(),e=$('resp'),ver=s=>s.replace(/```(?:json)?[\s\S]*$/,'').replace(/\*\*|^#+ /gm,'').trim();b.disabled=true;e.hidden=false;e.textContent='Pensando en tu receta…';
+  try{const r=await sample(promptM(),{modelTier:'default',onText:({text})=>{if(clave()==c&&$('resp'))$('resp').textContent=ver(text)||'Pensando en tu receta…'}});if(clave()!=c||!$('resp')){toast('Llegó la respuesta, pero ya habías salido de la pantalla.');return}$('resp').textContent=ver(r.text);$('i-res').value=r.text;drafts[c]=foto();guardaD();toast('Listo. Abajo puedes convertirla en prueba.')}catch(z){if($('resp'))$('resp').textContent=fallaIA(z)}b.disabled=false},
+dePrompt(){const o=sacaJ($('i-res').value);if(!o||!o.ing.length)return toast('No encontré la receta en la respuesta. Debe incluir el bloque final con “ingredientes”.');const id=S.id,consejos=consejosDe($('i-res').value);limpia();delete drafts['prueba:'+id+':'];go('prueba',{id,pre:{consejos,cambio:o.cambio||'Propuesta de la IA',estado:'hacer',ing:o.ing,pasos:o.pasos.length?o.pasos:RID().pasos}})},
+async adopta(x){const r=RID(),t=D.pruebas.get(x);if(!await ask('Los ingredientes y pasos de esta prueba serán la receta actual. La original queda guardada.','Adoptar'))return;if(await put('recetas',{...r,original:r.original||{ing:r.ing,pasos:r.pasos},ing:t.ing,pasos:t.pasos,consejos:t.consejos||r.consejos||'',oficial:t.id,act:Date.now()})){toast('Receta actualizada');render()}},
+async original(){const r=RID();if(!await ask('¿Regresar a los ingredientes y pasos originales? Las pruebas se conservan.','Regresar'))return;const n={...r,...r.original,act:Date.now()};delete n.original;delete n.oficial;if(await put('recetas',n))render()},
+async borraR(){const id=S.id,ts=deR(id),fs=fotosDe(id);if(!await ask(`¿Borrar esta receta, sus ${ts.length} pruebas y sus ${fs.length} fotos? No se puede deshacer.`,'Borrar'))return;for(const t of ts)if(!await del('pruebas',t.id))return;for(const f of fs)if(!await quitaFoto(f))return;if(await del('recetas',id)){limpia();go('recetas')}},
+async borraP(){if(!await ask('¿Borrar esta prueba? No se puede deshacer.','Borrar'))return;const id=S.id;if(await del('pruebas',S.tid)){limpia();go('ver',{id})}},
+async baja(x,b){b.disabled=true;b.textContent='Preparando…';const fd={};let falta=0;for(const f of D.fotos.values()){try{const bl=esLoc(f.aid)?await idbO('readonly',s=>s.get(f.aid)):await(await fetch(urlF(f))).blob();if(!bl||!/^image/.test(bl.type))throw 0;fd[f.id]=await aData(bl)}catch{falta++}}
+  if(await guardaArch('sazon-lab-'+hoy()+'.json',new Blob([JSON.stringify({...JSON.parse(resp()),fotosDatos:fd})],{type:'application/json'}))){ls.s(LS+'-resp',hoy());toast(falta?'Respaldo listo, pero faltaron '+falta+' fotos.':'Respaldo listo, con fotos.')}render()},
+okAviso(){ls.s(LS+'-ok',1);render()},
+copiaResp:()=>copia(resp()),
+async ejemplo(){const id=nid(),h=Date.now(),b={ing:['600 g agua','180 g azúcar','200 g jugo de limón','3 g ralladura de limón'],pasos:['Calienta el agua con el azúcar hasta que se disuelva y deja enfriar.','Agrega el jugo y la ralladura.','Congela y raspa con un tenedor cada 30 minutos hasta que quede como nieve.']},
+  t=(n,o)=>({id:nid()+n,rid:id,fecha:hoy(),quien:'',creado:h+n,...b,...o});
+  const ok=await put('recetas',{id,nombre:'Nieve de limón (ejemplo)',cat:'Nieves y helados',estado:'pruebas',porciones:6,tiempo:'4 horas',notas:'Receta de muestra con resultados inventados, para ver cómo funciona la app. Bórrala cuando quieras.',fuente:'',...b,creado:h,act:h})
+  &&await put('pruebas',t(1,{cambio:'Receta base, sin aditivos.',estado:'fallo',sabor:4,textura:2,apariencia:3,aprend:'Muy dura y con cristales grandes.'}))
+  &&await put('pruebas',t(2,{cambio:'2 g de CMC mezclados con el azúcar y reposo de una noche.',estado:'mejor',sabor:4,textura:4,apariencia:4,aprend:'Mucho más suave. Falta que no se derrita tan rápido.',ing:[...b.ing,'2 g CMC'],pasos:['Mezcla el CMC en seco con el azúcar.','Licúa con el agua, entibia hasta disolver y refrigera toda la noche.',...b.pasos.slice(1)]}))
+  &&await put('pruebas',t(3,{cambio:'Cambiar 50 g de azúcar por jarabe de glucosa.',estado:'hacer',ing:['600 g agua','130 g azúcar','50 g jarabe de glucosa',...b.ing.slice(2),'2 g CMC']}));
+  if(ok)go('ver',{id})}
+};
+addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a]?.(b.dataset.x,b);if(!e.target.closest('#fab'))cierraF()});
+addEventListener('keydown',e=>{if(e.key=='Escape')cierraF()});
+const cambio=e=>{const i=e.target.id;if(!m.contains(e.target))return;
+  if(i=='q'){S.q=e.target.value;return lista()}if(i=='fc'){S.cat=e.target.value;return lista()}if(i=='fe'){S.est=e.target.value;return lista()}
+  if(i=='c-ad'||i=='c-g')return calc();if(i=='lq'){S.lq=e.target.value;return lecs()}if(e.target.type=='file')return;
+  if(FORM.includes(S.v)&&!e.target.classList.contains('ck')&&!e.target.readOnly){drafts[clave()]=foto();guardaD();if(S.v=='mejorar')$('i-out').value=promptM();if(S.v=='foto')$('f-out').value=promptF();if(S.v=='pedir')pideP();if(S.v=='pregunta'){if(i=='u-tip')ayudaQ();$('i-out').value=promptQ()}}};
+addEventListener('input',cambio);
+addEventListener('change',async e=>{if(e.target.id!='file')return;const f=e.target.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text());if(!Array.isArray(o.recetas))throw 0}catch{return toast('Ese archivo no es un respaldo de Sazón Lab.')}
+  if(!await ask(`¿Restaurar ${o.recetas.length} recetas y ${(o.pruebas||[]).length} pruebas?`,'Restaurar'))return;
+  const L=x=>Array.isArray(x)?x.map(String):[],okId=x=>/^[\w-]{1,60}$/.test(x?.id);let n=0;
+  for(const r of o.recetas)if(okId(r)){if(!await put('recetas',{...r,ing:L(r.ing),pasos:L(r.pasos)}))return;n++;if(db)await new Promise(z=>setTimeout(z,120))}
+  for(const t of o.pruebas||[])if(okId(t)){if(!await put('pruebas',{...t,ing:L(t.ing),pasos:L(t.pasos)}))return;if(db)await new Promise(z=>setTimeout(z,120))}
+  let sinF=0;for(const f of o.fotos||[])if(okId(f)&&okId({id:f.rid})&&!D.fotos.has(f.id)){const u=o.fotosDatos?.[f.id];try{if(!u||!await subeFoto(deData(u),{id:f.id,rid:f.rid,tid:String(f.tid||''),pie:String(f.pie||''),fecha:String(f.fecha||''),creado:+f.creado||Date.now(),tipo:['real','ia','doc'].includes(f.tipo)?f.tipo:'real'}))sinF++}catch{sinF++}}
+  if(Array.isArray(o.conf?.tengo))await put('config',{...D.conf,id:'app',tengo:o.conf.tengo.map(String),apr:o.conf.apr||{},link:String(o.conf.link||D.conf.link||'')});toast(n+' recetas restauradas'+(sinF?'; '+sinF+' fotos no venían en el archivo':''));render()});
+let ocup=false;
+addEventListener('submit',async e=>{e.preventDefault();if(ocup)return;ocup=true;const b=e.target.querySelector('.b.p');b.disabled=true;
+  try{if(e.target.id=='fr'){const v=RID()||{},id=S.id||nid(),n=$('e-nom').value.trim();if(!n)return toast('Falta el nombre de la receta.');
+    if(await put('recetas',{...v,id,nombre:n,cat:$('e-cat').value,estado:$('e-est').value,porciones:Math.max(1,parseInt($('e-por').value)||1),tiempo:$('e-tie').value.trim(),ing:lin($('e-ing').value),pasos:lin($('e-pas').value),notas:$('e-not').value.trim(),consejos:$('e-con').value.trim(),fuente:$('e-fue').value.trim(),fam:$('e-fam').checked,de:$('e-de').value.trim(),ocas:$('e-oca').value.trim(),hist:$('e-his').value.trim(),creado:v.creado||Date.now(),act:Date.now()})){limpia();const pf=!S.id&&S.pre?.foto?pend:null;pend=null;if(pf&&puedeFoto())await subeFoto(pf,{rid:id,tipo:'doc',pie:'Receta original'});toast('Receta guardada');go('ver',{id})}}
+  else if(e.target.id=='fp'){const v=D.pruebas.get(S.tid)||{},id=S.tid||nid(),rid=S.id,c=n=>+(m.querySelector(`[name=${n}]:checked`)?.value||0);
+    if(await put('pruebas',{...v,id,rid,cambio:$('p-cam').value.trim(),estado:m.querySelector('[name=p-res]:checked')?.value||'hacer',sabor:c('sabor'),textura:c('textura'),apariencia:c('apariencia'),aprend:$('p-apr').value.trim(),consejos:$('p-con').value.trim(),fecha:$('p-fec').value||hoy(),quien:$('p-qui').value.trim(),ing:lin($('p-ing').value),pasos:lin($('p-pas').value),creado:v.creado||Date.now()})){
+      const r=D.recetas.get(rid);if(r)await put('recetas',{...r,estado:r.estado=='idea'?'pruebas':r.estado,act:Date.now()});limpia();toast('Prueba guardada');go('ver',{id:rid})}}
+  }finally{ocup=false;b.disabled=false}});
+
+/* ---------- arranque ---------- */
+$('frase').textContent=FRASES[Math.floor(Date.now()/864e5)%FRASES.length];
+$('vit').innerHTML=[['#e4537f',8,34],['#cfe763',114,12],['#d9822b',222,40]].map(([c,x,y],i)=>{const h=138-y,w=98;return `<g transform="translate(${x} ${y})"><path d="M12 14H${w-12}Q${w} 24 ${w} 40V${h-14}Q${w} ${h} ${w-14} ${h}H14Q0 ${h} 0 ${h-14}V40Q0 24 12 14Z" fill="#ffffff2e"/><path d="M4 ${h*.42}Q26 ${h*.36} 49 ${h*.42}T${w-4} ${h*.42}V${h-15}Q${w-4} ${h-4} ${w-15} ${h-4}H15Q4 ${h-4} 4 ${h-15}Z" fill="${c}"/><path d="M${w-26} ${h*.42}H${w-4}V${h-15}Q${w-4} ${h-4} ${w-15} ${h-4}H${w-26}Z" fill="#0000001f"/><circle cx="34" cy="${h*.62}" r="11" fill="#fff6"/><path d="M34 ${h*.62-9}v18M25 ${h*.62}h18" stroke="${c}" stroke-width="2"/><path d="M12 ${h*.34}V${h-24}" stroke="#ffffff90" stroke-width="5" stroke-linecap="round"/><rect x="8" y="4" width="${w-16}" height="11" rx="5" fill="#ffe3ec"/><circle cx="${w/2}" cy="1" r="5" fill="#ffe3ec"/></g>`}).join('');
+function boot(h){
+  drafts=ls.g(LS+'d')||{};if(h?.S?.v&&V[h.S.v]){S=h.S;drafts={...drafts,...h.drafts}}
+  render();
+  const loc=async()=>{try{const[ks,vs]=[await idbO('readonly',s=>s.getAllKeys()),await idbO('readonly',s=>s.getAll())];ks.forEach((k,i)=>LF.set(k,URL.createObjectURL(vs[i])))}catch{}const o=ls.g(LS);if(o){D.fotos=new Map((o.fotos||[]).map(r=>[r.id,r]));D.recetas=new Map(o.recetas.map(r=>[r.id,r]));D.pruebas=new Map(o.pruebas.map(r=>[r.id,r]));D.conf={tengo:[],apr:{},...o.conf}}listo=true;render()};
+  if(!window.claude?.use)return loc();
+  const t=setTimeout(()=>{if(!listo){modo='lento';render()}},10000);
+  claude.use('assets').then(a=>{assets=a;if($('t-gw')&&puedeFoto())$('t-gw').hidden=false;if(S.v=='foto'&&listo&&!$('f-file')&&puedeFoto())render()}).catch(()=>{});
+  claude.use('sample').then(async s=>{sample=s;if($('ia'))$('ia').hidden=!s;if(s){try{verFoto=!!(await s.limits()).images}catch{}if($('iaf'))$('iaf').hidden=!verFoto}}).catch(()=>{});
+  claude.use('downloads').then(s=>down=s).catch(()=>{});
+  claude.use('db').then(d=>{if(!d){clearTimeout(t);return loc()}
+    const vis=new Set,ok=c=>{vis.add(c);if(vis.size==4&&!listo){clearTimeout(t);db=d;listo=true;render()}else remoto()},er=()=>{if(!listo){modo='lento';render()}else toast('Se perdió la conexión con las recetas. Recarga la página.')};
+    for(const c of ['recetas','pruebas','fotos'])d.collection(c).onSnapshot(s=>{D[c]=new Map(s.docs.map(x=>[x.id,{ing:[],pasos:[],...x.data(),id:x.id}]));ok(c)},er);
+    d.collection('config').onSnapshot(s=>{const x=s.docs.find(y=>y.id=='app');D.conf={tengo:[],apr:{},...(x?x.data():{})};ok('config')},er)
+  }).catch(()=>{modo='lento';render()})}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,drafts}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
